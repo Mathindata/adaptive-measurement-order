@@ -1,0 +1,1941 @@
+% Standalone source. Compile three times with pdfLaTeX.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,tikz}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fancyvrb,upquote,booktabs,graphicx,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{plainremark}{Remark}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\fix}{\mathrm{fix}}
+\newcommand{\ad}{\mathrm{ad}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\sign}{sign}
+
+\title{\color{ink}\bfseries How Much Is Adaptive Measurement Order Worth?\\[2pt]
+\large\normalfont A General Delay Bound and a Finite Separation for Gaussian Sign Tests}
+\author{Matin Azadmanesh}
+\date{\small Preprint \enspace$\cdot$\enspace December 2026}
+
+\definecolor{ink}{HTML}{183B5F}
+\definecolor{sea}{HTML}{01756F}
+\hypersetup{pdftitle={How Much Is Adaptive Measurement Order Worth?},
+pdfauthor={Matin Azadmanesh},pdfsubject={Gaussian sequential design and adaptive stopping},
+colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a test can already stop after any observation, how much does it gain by
+choosing what to measure next? In a Gaussian sign experiment with directional
+error at most $10^{-6}$, adaptive ordering saves more than $8.06\%$ and less
+than $21.69\%$ in optimal worst normalized expected cost for every dimension
+divisible by 1,000. We bound both classes over a continuum of effects at
+three error levels. A stopping problem under the null accounts for the cost
+of deciding whether to complete a survey. For a finite Gaussian linear menu
+and one contrast, a deterministic order transfers each adaptive policy's
+worst-case guarantees with at most $\sigma-1$ extra observations, where
+$\sigma$ is the minimum support size of a $c$-optimal design. A two-effect example requires $\sigma/4+o(\sigma)$ extra observations in the minimax sense.
+In a joint limit of growing dimension and confidence, the example reduces
+to a rent-or-buy problem. We also separate the classes under fixed-confidence
+deadlines.
+\end{abstract}
+
+\section{Introduction}
+Imagine a laboratory measuring the average deviation of a batch of components from a reference. One instrument reads a noisy multiple of the batch average. A second measures a single component at a time. If deviations can vary freely, one omitted component could reverse the sign. The batch reading can resolve a strong effect early, while a full pass over the components can resolve a weak effect much more precisely. We use this stylized laboratory to isolate the timing of information.
+
+Both investigators can stop whenever the observations suffice. One may also change instruments in response to the data. The other can randomize the entire measurement order before seeing any observations. What does this restriction cost?
+
+\paragraph{A general bound.} For one linear contrast a single deterministic order transfers worst-case cost guarantees at each effect size with an additive delay of $\sigma-1$ rounds. Here $\sigma$ counts the active measurements in a design certificate. The simulation reproduces the law on a particular line, so the guarantee concerns worst-case cost at each effect.
+
+\paragraph{A finite separation.} In the laboratory example we allow arbitrary interleaving and repeated visits. We show how to charge a schedule for the time spent waiting for the last coordinate, even if the policy spends more of its error budget on some schedules than others. At three error levels we enclose both optimal costs over the same interval of effect indices. The rule can switch to a survey at two pilot times. Conditioning on the second sum reduces the cost calculation to a single integral and lets the test reuse both pilots. The finite comparison uses no simulated rare errors.
+
+\paragraph{Why order matters.} The two routes have different times at which evidence becomes useful. In the small-error limit this difference produces a rent-or-buy problem. The optimal fixed and adaptive costs differ by order $\sigma$ in a two-effect example. We also examine a different objective, correct decisions by two deadlines at a fixed error level.
+
+\subsection{Related work}
+
+\paragraph{Sequential design and adaptivity gains.} Sequential design of experiments goes back to
+Chernoff \cite{chernoff1959sequential}. Naghshvar and Javidi \cite{naghshvar2012sequentiality,active}
+separate the gains from sequential stopping and from adaptive sensing in active hypothesis testing with
+finitely many hypotheses. Lalitha, Ronquillo and Javidi \cite{lalitha2017target} compare adaptive and
+non-adaptive Gaussian target search. Arias-Castro, Cand\`es and Davenport
+\cite{ariascastro2013adaptive} derive limits on adaptive sensing for sparse recovery under a measurement budget. For two Gaussian arms with known variances, Kaufmann, Capp\'e and Garivier \cite{kaufmann2016complexity} show that
+a static allocation is essentially optimal for best-arm identification. In our example, with unrestricted component means, the order of measurements matters at the scale of the pass. Here the two answers
+are signs, each a composite set of unrestricted means, and error control holds pointwise on both sets.
+
+\paragraph{Gaussian information and design.} Liang, Mu and Syrgkanis \cite[footnote 21 and Appendix
+9.2]{liang2018myopic} give a related example with a noisy direct signal and complementary signals,
+studied under a prior. We cite the working paper for that example and its dynamic comparison. The related journal article \cite{liangjournal} studies continuous allocation of attention. Our nuisance prior is used only to lower-bound a frequentist criterion. The
+general delay bound uses multiresponse $c$-optimal design geometry \cite{sagnol2011socp} and the
+smallest-divisors rounding order of Pukelsheim and Rieder \cite{pukelsheim1992rounding}.
+
+\paragraph{Linear bandits.} Fiez et al.\ \cite{fiez2019transductive} separate measurement and decision
+sets in transductive linear bandits. Maiti, Xu and Jamieson \cite[Theorem 7]{maiti2026adaptivity}
+obtain a separation for approximate best-arm identification, and Meisami \cite[Lemma
+9]{meisami2026optimal} simulates a fixed-budget adaptive transcript from a scalar Gaussian experiment with the remaining coordinates fixed and known to the simulator.
+\Cref{thm:delay} builds such a scalar stream online from physical measurements for arbitrary nuisance
+means, and transfers the stopped law.
+
+\paragraph{Design and limited adaptivity.}
+Soare, Lazaric and Munos \cite{soare} compare design-based static and
+adaptive allocation in linear best-arm identification. Their designs must
+separate competing arms. Here the design serves a single contrast. Keener
+\cite{keener} studies second-order efficiency in sequential design.
+Our delay guarantee counts extra physical readings at finite sample sizes.
+Agarwal et al.\ \cite{agarwal} study limits on the number of adaptive rounds,
+and Jin et al.\ \cite{jin} study batched best-arm identification. Our rule
+has two early opportunities to switch to surveys and at most one irreversible
+switch. It may test repeatedly after switching, so this is not a two-batch
+guarantee.
+
+\paragraph{Sensing and evaluation costs.}
+Distilled sensing \cite{haupt} allocates measurements in stages for sparse
+signals. Castro \cite{castro} gives adaptive sensing lower bounds for detection
+and support estimation. Here an omitted coordinate can change the answer.
+The ratio of the optimal fixed and adaptive costs is an \emph{adaptivity gap},
+also studied for evaluating Boolean functions \cite{nielsen}. Our policies
+may return an incorrect sign with a prescribed small probability, and costs
+are worst-case expectations normalized separately at each effect.
+
+\paragraph{Online optimization.} The randomized ski-rental problem and its ratio $e/(e-1)$ are
+classical \cite{karlin1994competitive,dinitz2023tail}; the equal-grid law of Proposition~\ref{prop:grid} also
+appears in \cite[Proposition 9 in Appendix D.5]{li2025combinatorial}. A buyer in the online model need not decide the
+sign of an unknown mean or control an error probability. The statistical question is why a schedule
+with partial surveys, repeated labels and free stopping must obey the cost of a single purchase time.
+
+%======================================================================
+\section{Setting}\label{sec:setting}
+%======================================================================
+
+\paragraph{Measurements.} Let $A_i\in\R^{m_i\times d}$, $1\le i\le k$, be known. Action $i$ costs one
+round and returns $Y=A_i\beta+\varepsilon$ with fresh $\varepsilon\sim N(0,I_{m_i})$; actions may be
+repeated. The parameter $\beta\in\R^d$ is unrestricted. Known positive definite noise covariances can be whitened. Fix a
+contrast $c\neq0$ in the span of all rows; the target is the sign of $\theta=c^\top\beta$.
+
+\paragraph{Policies.} A policy has a seed, independent of all noise, whose law does not depend on
+$\beta$. An \emph{adaptive} policy chooses each action from the seed and past observations. A
+\emph{fixed} policy draws its whole (infinite) action sequence from the seed before any data arrive;
+actions after stopping are never taken. Both may stop at any time, using all data so far, and report
+$D\in\{-1,+1\}$ (or abstain, $\tau=\infty$). Every policy must satisfy, at every $\beta$ with
+$\theta\ne0$,
+\[
+\Prob_\beta(D=-\sign\theta,\ \tau<\infty)\le\alpha ,
+\]
+and, where expected time is studied, stop almost surely. Write $\fix$ and $\ad$ for the two classes.
+The worst-case cost at effect size $x>0$ is
+$R_\pi(x)=\sup_{|c^\top\beta|=x}\E^\pi_\beta\tau$. Uniformity over the nuisance (the directions of
+$\beta$ that leave $\theta$ unchanged) is essential to everything below.
+
+%======================================================================
+\section{A general ceiling on the value of adaptive order}\label{sec:general}
+%======================================================================
+
+\paragraph{Design geometry.} Put $M_i=A_i^\top A_i$ and
+\[
+r=\min_{c^\top v=1}\ \max_i\ v^\top M_iv .
+\]
+On the row span the maximum is coercive, and projecting onto the span keeps feasibility, so a
+minimizer $v$ exists and $r>0$. The subdifferential of the maximum at $v$ is the convex hull of the
+active gradients $2M_iv$, and optimality under the constraint $c^\top v=1$ puts a multiple of $c$ in
+it. Multiplying by $v^\top$ fixes the multiple, so there is a probability vector $p$ on the active
+actions with
+\begin{equation}\label{eq:design}
+\sum_i p_iM_iv=r\,c,\qquad \|A_iv\|^2=r\quad(p_i>0).
+\end{equation}
+The active vectors $M_iv$ lie in an affine hyperplane of the row span, so by Carath\'eodory's theorem
+$p$ can be chosen with support size at most $\operatorname{rank}[A_1;\dots;A_k]$. This is the usual
+$c$-optimal design characterization of Elfving \cite{elfving} in its multiresponse form
+\cite{sagnol2011socp}. Choose a certified design of smallest support and call its
+size $\sigma$. Indeed, every optimal design admits such a certificate. With
+$M=\sum p_i M_i$, estimability gives $c\in{\rm range}(M)$, hence
+$1=(c^\top v)^2\le(c^\top M^\dagger c)(v^\top Mv)\le r c^\top M^\dagger c$.
+Equation~\eqref{eq:design} attains equality. Conversely equality forces
+$Mv=rc$ and support on active actions.
+
+\begin{theorem}[Adaptivity buys at most $\sigma-1$ rounds]\label{thm:delay}
+There is one deterministic action sequence, depending only on the design, with the following
+property. For every adaptive policy $\pi$ there is a reporting rule $\tilde\pi$ on this sequence such
+that, at every $\beta$, the joint law of $(\tilde\tau,\tilde D)$ equals the law of
+$(\tau+\sigma-1,\,D)$ under $\pi$ at the point $\theta v$, where $\theta=c^\top\beta$ (with
+$\infty+\sigma-1=\infty$). In particular $\tilde\pi$ satisfies the same error constraint, and
+$R_{\tilde\pi}(x)\le R_\pi(x)+\sigma-1$ for all $x>0$ simultaneously.
+\end{theorem}
+
+\begin{proof}
+\emph{Simulation on the line.} At $\beta=\theta v$, action $i$ has mean $\theta A_iv$. Given one scalar
+$Z\sim N(\sqrt r\,\theta,1)$, put $u_i=A_iv/\sqrt r$ (a vector of norm one on the support by \eqref{eq:design}, and
+of norm at most one off the support, since $\|A_iv\|^2\le r$) and draw independent
+$\xi_i\sim N(0,I-u_iu_i^\top)$. Then $u_iZ+\xi_i$ has exactly the law of action $i$ at $\theta v$. So a
+stream of independent scalars $Z_1,Z_2,\dots\sim N(\sqrt r\theta,1)$, plus auxiliary noise, lets us
+run $\pi$ as if at $\theta v$: each virtual action consumes one scalar. By induction on the number of
+virtual actions this reproduces the joint law of every finite virtual history, hence of the stopped
+answer, abstention included.
+
+\emph{A deterministic order.} For each supported action $i$ give its $j$-th copy the key $(j-1)/p_i$,
+and merge all keys in nondecreasing order with a fixed tie-break. For integer $t\ge1$ the number of
+keys strictly below $t$ is $\sum_i\lceil tp_i\rceil\le t+\sigma-1$, since each ceiling exceeds $tp_i$
+by less than one and the sum is an integer. So by physical time $t+\sigma-1$ every action $i$ has been
+taken at least $\lceil tp_i\rceil$ times (the smallest-divisors order \cite{pukelsheim1992rounding}).
+
+\emph{Independent scalars from physical data.} Project each observation of action $i$ to
+$X_{ij}=(A_iv)^\top Y_{ij}/\sqrt r$: unit variance and mean $\mu_i=v^\top M_i\beta/\sqrt r$. Treat the
+$X_{ij}$ as unit increments of a Brownian motion $B_i$ with drift $\mu_i$, and fill fractional times
+with independent Brownian bridges, whose laws do not depend on the drift. Define
+\[
+Z_t=\sum_i\big\{B_i(tp_i)-B_i((t-1)p_i)\big\}.
+\]
+These are independent, with variance $\sum_ip_i=1$ and mean
+$\sum_ip_i\mu_i=v^\top(\sum_ip_iM_i)\beta/\sqrt r=\sqrt r\,c^\top\beta=\sqrt r\,\theta$ by
+\eqref{eq:design}, \emph{at every $\beta$}. The ordering step makes $Z_t$ available by physical time
+$t+\sigma-1$. Use the same bridge for all fractional queries in each interval. Only earlier virtual observations and a separate virtual seed guide the simulated choices. Unused physical endpoints are hidden from the virtual policy. Report at the shifted time, including a delay of $\sigma-1$ for any time-zero report.
+\end{proof}
+
+\begin{remark}
+The statement compares worst-case sample counts on the least favourable line through $v$; it does not
+compare procedures pointwise at the true $\beta$. It also applies to deadline guarantees, and to any
+weighted average of worst-case costs with weights summing to one. Simulating an elaborate adaptive
+rule may be expensive computationally, but the sample count is what is bounded.
+\end{remark}
+
+\paragraph{Two examples.} With $A_1=(1,0)$, $A_2=(0,1)$ and $c=(2,-1)^\top$: $v=(1,-1)^\top/3$,
+$r=1/9$, $p=(2/3,1/3)$, $\sigma=2$, so adaptivity is worth at most one round. In the experiment of
+\cref{sec:example}, $c=\one/s$ and the optimal $v=\one$ gives $r=1$: the average of the entries of any
+feasible $v$ is one, so $\max_iv_i^2\ge1$. Only the coordinate actions are active, the design puts
+equal weight on all $s$ of them, and $\sigma=s$. Proposition~\ref{prop:linear} shows that this bound is
+attained up to a constant factor.
+
+%======================================================================
+\section{Two routes to a Gaussian sign decision}\label{sec:example}
+%======================================================================
+
+\subsection*{Notation and units}
+The general model uses matrices $A_i$ and a contrast $c$. In the example
+below each action yields a scalar. A complete pass costs $s$ actions.
+\begin{center}\small
+\begin{tabular}{@{}lp{.69\linewidth}@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$s,\kappa$ & Number of coordinates and attenuation of the coarse mean\\
+$\beta,\theta$ & Vector of component means and its average\\
+$\alpha,b$ & Directional error budget and $\sqrt{2\log(1/\alpha)}$\\
+$u,U$ & Effect index and set of indices, with smaller $u$ stronger\\
+$x(u),d$ & Magnitude of the average and absolute coarse drift per survey unit\\
+$\tau,D$ & Stopping time in actions and reported sign\\
+$X(t),Y_t$ & Coarse sum divided by $\sqrt s$, and $X(t)/\sqrt t$\\
+$\Gamma$ & Nuisance scale in the lower bounds\\
+$r_\pi(u),w(u)$ & Worst expected survey units at $u$, and benchmark $\min(u,1)$\\
+$V_{\fix},V_{\ad}$ & Optimal worst normalized costs at the indicated $s,\alpha,U$\\
+$L_{\mathcal C},U_{\mathcal C}$ & Lower and upper bounds for class $\mathcal C$ on the exact grid\\
+$T,K(T,v)$ & Scheduled coarse duration before completion, and rent-or-buy cost\\
+$B_u(T,z)$ & Integrated testing bound for conditional null quantile $z$\\
+$q,\lambda$ & Strong weight and price for the fixed lower bound\\
+$\tau_1,\tau_2$ & First and second screening times\\
+$c_1,c_2,h_j$ & Screening cutoffs and coarse reporting boundaries\\
+$h_{\rm S},\varepsilon$ & Initial survey cutoff and allowance for further surveys\\
+$p_{\rm f}$ & Probability of starting with coarse tests in the fixed construction\\
+$p,\xi,J_i$ & Strong-pair weight, price and value for the adaptive lower bound\\
+$\Phi,\phi$ & Standard normal distribution function and density\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subsection{Model}
+For $s\ge3$ let $\beta\in\R^s$ be unrestricted and $\theta=s^{-1}\sum_i\beta_i$. Each action costs one
+and returns its mean plus independent $N(0,1)$ noise. The menu is: the \emph{coarse} action, with mean
+$\theta/\kappa$ (we use $\kappa=10$ unless otherwise specified), and the \emph{coordinate} actions
+$i=1,\dots,s$, with means $\beta_i$. A survey (one reading of each coordinate) has average
+$N(\theta,1/s)$. A survey is \emph{complete} once every label has been read at least once, in any
+order and with any number of repeats. Let $0<\alpha<1/2$. A worst-case criterion is natural when an
+average is specified and no credible bound or distribution for the individual
+deviations is available. It requires the same guarantee for every decomposition
+of the average.
+
+\paragraph{Units and scaling.} Put $b=\sqrt{2\log(1/\alpha)}$ (natural logarithm). We measure time in
+\emph{survey units} (one unit is $s$ actions) and index effect sizes by
+\[
+x(u)=\frac{\kappa b}{\sqrt{su}},\qquad u>0 .
+\]
+When $su$ is an integer, $su$ coarse readings give a standardized coarse sum with mean $b$, and one survey gives a
+standardized mean $\kappa b/\sqrt u$. The coarse sum in survey time $t$,
+$X(t)=S_{ts}/\sqrt s$, is a Gaussian random walk with drift $m(u)=\sign(\theta)\,b/\sqrt u$ per unit
+time and unit variance per unit time. The coarse time mesh remains $1/s$. A small $u$ means a strong effect. At finite confidence $w(u)=\min(u,1)$ is a benchmark. Its leading-order interpretation follows from \cref{thm:uniform} applied to singletons. For a set $U$ of effect indices and a
+class $C$,
+\[
+r_\pi(u)=\sup_{|\theta|=x(u)}\E^\pi_\beta[\tau/s],\qquad
+V_C(U)=\inf_{\pi\in C}\ \sup_{u\in U}\ \frac{r_\pi(u)}{w(u)} .
+\]
+One policy covers all of $U$ and must meet the error constraint everywhere.
+
+\subsection{What an incomplete survey reveals}
+
+Let $G_0\sim N(0,I-\one\one^\top/s)$ and, for $\Gamma>0$, let $\Prob_{x,\Gamma}$ average over
+$\beta=x\one+\Gamma G_0$. Under this law the average of $\beta$ is exactly $x$ while the coordinates are
+spread at scale $\Gamma$.
+
+\begin{lemma}[Missing coordinate]\label{lem:missing}
+Let a policy have directional error at most $\alpha\in(0,1/2)$ at every $\beta$ with $\theta\ne0$, and
+let $E$ be an event of the stopped history and seed that requires a \emph{positive} report by a fixed
+finite horizon, before the survey is complete, using at most $n$ coarse readings. Then for $x>0$,
+\[
+\Prob_{x,\Gamma}(E)\le\Phi\Big(x\sqrt{n/\kappa^2+s(s-1)/\Gamma^2}-z_\alpha\Big),\qquad z_\alpha=\Phi^{-1}(1-\alpha).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: size at the null.} Take any $\beta$ with $\theta=0$ and shift every coordinate by
+$-\epsilon$, $\epsilon\downarrow0$. The shifted point has $\theta<0$, so $E$ (a positive report) has
+probability at most $\alpha$ there. Pre-generate a finite Gaussian array for each action up to the horizon. Its law is continuous in total variation in the means, and the seed is independent of these arrays. Hence $\Prob_\beta(E)\le\alpha$ at every null $\beta$, and so $\Prob_{0,\Gamma}(E)\le\alpha$.
+
+\emph{Step 2: a simulator that sees more.} We build an observer that has access to (i) the first $n$
+coarse readings, (ii) the \emph{exact} means of $s-1$ coordinates, in the order in which the policy
+first visits them, and (iii) the seed and independent auxiliary noise. The observer runs the policy:
+a first visit to a new label reveals the next stored mean, and any visit returns that mean plus fresh
+noise; a coarse action uses the next stored coarse reading. If the policy would need a coarse reading
+beyond the $n$-th, or an $s$-th distinct label, the observer stops and outputs ``not $E$''. Otherwise it
+outputs whether $E$ occurred.
+
+\emph{Step 3: the simulator reproduces $E$.} Prepare the first $s-1$ entries of a latent vector drawn from the averaging law, in a fixed order, independently of the coarse stream. Induct on the visits. Before any visit all labels are exchangeable. Suppose the assigned means and observed history have the joint law in the actual experiment. Conditional on these values, the seed and the coarse stream, permutations of the unused labels preserve the law. Indeed, the history to date used only assigned means and independent noises. A repeat visit adds fresh noise to the stored mean. For a new visit the label is determined by the history and seed, so its conditional mean distribution is the conditional distribution of the next unused entry of the prepared vector. This also leaves the remaining labels exchangeable. A coarse reading preserves the same invariant. At the first forbidden request the event is impossible. The induction therefore gives the probability of $E$ even if the omitted label depends on the observations.
+
+\emph{Step 4: the best possible test.} The observer's data are $n$ coarse readings with mean
+$x/\kappa$ each, and $s-1$ latent means with covariance $\Gamma^2(I_{s-1}-\one\one^\top/s)$ and mean
+$x\one$. Along $\one_{s-1}$ this covariance has eigenvalue $\Gamma^2/s$, so the squared Mahalanobis length
+of the shift from $0$ to $x$ is $x^2s(s-1)/\Gamma^2$; the coarse readings add $nx^2/\kappa^2$. For a
+Gaussian shift of length $d$ the likelihood ratio is monotone in a statistic that is $N(0,1)$ under the
+null and $N(d,1)$ under the alternative, so a test of size $\alpha$ has power at most
+$\Phi(d-z_\alpha)$ (Neyman--Pearson). Randomization independent of the data cannot raise this.
+\end{proof}
+
+\begin{lemma}[Conditional form]\label{lem:conditional}
+Fix a policy, an independent seed value $r$ and a finite horizon $H$.
+Let $p_r=\Prob^r_{0,\Gamma}(\tau\le H,D=+1)$ and $z_r=\Phi^{-1}(1-p_r)$,
+with the usual extended endpoints.
+Write $\Prob^r_{x,\Gamma}$ for the law with independent seed fixed at $r$, $\Gamma>0$.
+If $E_r$ requires a positive report by $H$ before survey completion using at
+most $n$ coarse readings and is measurable at that report, then for $x>0$,
+\[
+ \Prob^r_{x,\Gamma}(E_r)\le
+ \Phi\!\left(x\sqrt{n/\kappa^2+s(s-1)/\Gamma^2}-z_r\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Freezing $r$ leaves the latent means exchangeable and the coarse stream independent
+of them. Thus Steps 2 and 3 of Lemma~\ref{lem:missing} simulate $E_r$ for this very seed.
+The simulator has null size at most $p_r$ by event inclusion. Step 4 with size $p_r$
+gives the display, including $p_r=0,1$ by absolute continuity or the trivial bound.
+Only the average over seeds is constrained by $\alpha$.
+\end{proof}
+
+\begin{plainremark}[How diffuse must the nuisance be?]
+The lower bounds take $\Gamma\to\infty$ at fixed dimension. Alternatively, one can take a growing nuisance scale directly. With $\alpha=1/s$ and $\eta=b^{-1/2}$, a sufficient condition is that the term $x^2s(s-1)/\Gamma^2
+=\kappa^2b^2(s-1)/(u\Gamma^2)$ be small relative to the slack of the coarse term, which holds once
+$\Gamma\gg\kappa\sqrt{s/(u\eta)}$, that is, for $\Gamma$ of order $\sqrt s$ up to logarithmic factors. The ratio $\Gamma/x(u)$ can thus be very large. With
+bounded nuisance, a partial survey can be informative and the reduction below need not hold; the next observation gives a sufficient regime.
+\end{plainremark}
+
+
+\paragraph{A bounded nuisance changes the problem.}
+In this paragraph let $\alpha=1/s$. If $|\beta_i-\theta|\le R$ is known, the average of $k$ distinct coordinates has bias at most $B_k=R\min(1,(s-k)/k)$, by summing deviations either inside or outside the sample. At a single predetermined look the rule
+$|\bar Y_k|>B_k+z_{\alpha/2}/\sqrt{k}$ spends at most $\alpha/2$ on directional error. One may follow an unresolved test by fresh cumulative surveys with the remaining budget. For example, if $R=o(b/\sqrt{s})$ and $0<u\le25$ is fixed, take $k=\lceil 2su/100\rceil$. Its standardized mean magnitude minus the cutoff is at least $\sqrt2 b-2B_k\sqrt{k}-z_{\alpha/2}$, which diverges for $\alpha=1/s$. This partial survey suffices with probability tending to one at $x(u)$. The diffuse nuisance argument makes essential use of the unrestricted parameter space.
+
+\paragraph{A cost function.}
+Write $K(T,v)=v$ for $v\le T$ and $K(T,v)=1+T$ otherwise, allowing $T=\infty$. We reserve $D$ for a decision.
+\subsection{A finite lower bound from a purchase time}
+
+For $t\ge0$ and $u>0$ let
+\[
+F_u(t)=\Phi\big(b\sqrt{t/u}-z_\alpha\big)+\alpha,\qquad \bar F_u(t)=\max\{0,1-F_u(t)\}.
+\]
+By Lemma~\ref{lem:missing} with $n=\lfloor ts\rfloor$ (first restrict to a finite reporting horizon, then increase it to infinity at fixed $\Gamma$), $F_u(t)$ bounds the limit superior as $\Gamma\to\infty$ of the prior-averaged probability that a policy
+reports (either sign) before the survey is complete, using at most $ts$ coarse readings, at effect
+$x(u)$.
+
+\begin{theorem}[Finite lower bounds]\label{thm:reduction}
+Fix $s$. For every fixed policy there is a probability law $\nu$ on $[0,\infty]$ (the law of the
+number of coarse actions scheduled before the survey first completes, divided by $s$) such that for
+every $u>0$ and every test time $t^*\ge0$,
+\[
+r_\pi(u)\ \ge\ \int K(T,t^*)\,\nu(dT)\;-\;(1+t^*)\,F_u(t^*).
+\]
+For every adaptive policy and every $u>0$, $r_\pi(u)\ge\int_0^1\bar F_u(t)\,dt$.
+\end{theorem}
+
+\begin{proof}
+Average over $\Prob_{x(u),\Gamma}$ and let $\Gamma\to\infty$; since $r_\pi(u)$ is a supremum over nuisance
+vectors it dominates every such average. Fix a fixed policy. Let $C$ be the number of coarse actions
+that its pre-drawn schedule places before the survey first completes ($C=\infty$ if it never
+completes), and $T=C/s$. The law $\nu$ of $T$ depends only on the seed, so it does not vary with $u$.
+
+Let $B$ be the event that the policy reports before the survey is complete, having taken fewer than
+$t^*s$ coarse readings. Applying Lemma~\ref{lem:missing} to $B\cap\{\tau\le H,D=+1\}$ and letting $H\to\infty$
+(monotone convergence), and adding the probability of a negative report, gives
+$\limsup_{\Gamma\to\infty}\Prob_{x(u),\Gamma}(B)\le F_u(t^*)$. Outside $B$: if $T\ge t^*$, any report needs either $t^*s$ coarse readings or
+a completed survey, which comes after the $C\ge t^*s$ coarse actions; if $T<t^*$, fewer than $t^*s$
+coarse readings precede completion, so a report needs completion, which takes at least $C+s$ actions.
+So $\tau/s\ge K(T,t^*)$ outside $B$, and since $K(T,t^*)\le1+t^*$,
+$\E[\tau/s]\ge\E K(T,t^*)-(1+t^*)\Prob(B)$.
+
+The failure probability is charged in full, without conditioning on the seed. This matters: the error
+constraint holds on average over the seed, so a fixed policy may spend its error budget on selected
+schedules, and a bound conditional on $T$ would not be valid.
+
+For an adaptive policy, let $N$ be the number of coarse readings at a report made before completion
+($N=\infty$ otherwise). The same argument gives $\limsup_{\Gamma\to\infty}\Prob_{x(u),\Gamma}(N\le ts)\le F_u(t)$ for every $t$, and the
+survey needs $s$ actions, so $\tau\ge\min(N,s)$ pathwise. Hence
+taking the limit inferior and applying Fatou gives $r_\pi(u)\ge\int_0^1\bar F_u(t)\,dt$, using $\min(N/s,1)=\int_0^1\one\{N>ts\}\,dt$.
+\end{proof}
+
+\begin{corollary}[Computable lower bounds]\label{cor:lp}
+For any set $U$, finite grid $0=T_0<T_1<\dots<T_J$, and test times $t^*_{u,i}$,
+\[
+V_\fix(U)\ \ge\ \min_{q\in\Delta_{J+1}}\ \sup_{u,i}\ \frac{\sum_{j}q_j\,\ell_j(t^*_{u,i})-(1+t^*_{u,i})F_u(t^*_{u,i})}{w(u)},
+\qquad \ell_j(t^*)=\min_{T\in[T_j,T_{j+1}]}K(T,t^*),
+\]
+with $T_{J+1}=\infty$. This is a linear program once $U$ is replaced by a finite subset, which only
+lowers the bound. Also $V_\ad(U)\ge\sup_{u\in U}\int_0^1\bar F_u/w(u)$.
+\end{corollary}
+\begin{proof}
+Assign each boundary atom to just one adjoining cell, group the mass of $\nu$ by cells and bound $K(T,t^*)$ below on each cell.
+\end{proof}
+
+
+The fixed bound discards post-completion information and need not be sharp at finite $s$. It only uses one pre-completion event at a time. The following calculation retains more of the survival curve.
+
+\section{Finite bounds at fixed confidence}\label{sec:finite}
+Hold the error level fixed while varying the number of coordinates. At any given
+$u$ the average effect $x(u)$ scales as $s^{-1/2}$, so a complete survey has
+the same signal-to-noise ratio at every dimension.
+
+\begin{theorem}[Finite expected cost]\label{thm:finite}
+Let $\kappa=10$ and $U=[1/2,25]$. For every positive multiple $s$ of 1,000,
+$L_{\mathcal C}\le V_{\mathcal C}(U)\le U_{\mathcal C}$ for each class $\mathcal C$.
+The last column gives strict bounds on $1-V_\ad(U)/V_\fix(U)$.
+\begin{center}
+\normalfont\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\alpha$ & $L_{\fix}$ & $U_{\fix}$ & $L_{\ad}$ & $U_{\ad}$ & Saving\\
+\midrule
+$10^{-3}$ &1.343205&1.469920&1.158851&1.322912&$(1.51\%,21.17\%)$\\
+$10^{-6}$ &1.387297&1.463997&1.146521&1.275440&$(8.06\%,21.69\%)$\\
+$10^{-12}$&1.397075&1.444554&1.118182&1.232556&$(11.77\%,22.60\%)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For any other integer $s\ge3$, the same cost bounds hold after adding $2/s$
+to each upper endpoint.
+\end{theorem}
+
+For multiples of 1,000 the saving bounds follow from $1-U_\ad/L_\fix$ and
+$1-L_\ad/U_\fix$. The adjusted bounds still separate the classes at all
+$s\ge99$, $18$ and $13$, respectively. These sufficient thresholds need not
+be minimal. The optimal values may vary with dimension. At error $10^{-6}$
+and the listed multiples the difference between optimal normalized costs
+is at least $0.111857$. Measured in actions the normalized objective multiplies
+this by $s$. The worst effects may differ across policies.
+
+\paragraph{Proof of \cref{thm:finite}.}
+Section~\ref{sec:price} bounds fixed orders from below.
+Sections~\ref{sec:rule}--\ref{sec:fixedup} construct policies for both upper
+bounds. Section~\ref{sec:adlow} bounds adaptive policies from below.
+Section~\ref{sec:transfer} handles integer times. We first assume exact grid times.
+
+\subsection{A lower bound that prices the conditional error}\label{sec:price}
+
+Fix a precommitted policy with seed $R$. As in \cref{thm:reduction}, let $T$ count
+scheduled coarse actions before the first survey completion in units of $s$, with
+$T=\infty$ if completion never occurs. Errors can concentrate on a few schedules.
+
+Under the null averaging law $\Prob_{0,\Gamma}$ of Lemma~\ref{lem:missing}, let $p_R$ be the
+conditional probability given $R$ of a positive report by time $3s$. Continuity from
+negative effects gives $\E_R p_R\le\alpha$. Put $z_R=\Phi^{-1}(1-p_R)$, allowing infinite
+endpoints. This conditional quantile may depend on $\Gamma$. For $d=b/\sqrt u$ define
+\[
+ f_u(t,z)=\Phi(z-d\sqrt{t}),\qquad
+ B_u(T,z)=\int_0^{\min(T,2)}f_u(t,z)\,dt
+             +\one\{T<2\} f_u(\min(T,2),z).
+\]
+The first term charges coarse time. The second charges an additional unit of delay
+while a survey cannot yet have finished.
+
+\begin{lemma}[Integrated bound]\label{lem:price}
+For durations $u_i$ in $U$, weights $q_i\ge0$ summing to one, and any $\lambda\ge0$,
+\begin{align}
+ V_\fix(U)\ \ge\
+ \inf_{\substack{T\in[0,\infty]\\z\in[-\infty,\infty]}}
+ \left[\sum_i\frac{q_i}{w(u_i)}B_{u_i}(T,z)
+       +\lambda\frac{\Phi(-z)}{\alpha}\right]
+ -\lambda-3\alpha\sum_i\frac{q_i}{w(u_i)} .\label{eq:price}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For $t<\min(T,2)$, a report by $\lfloor st\rfloor$ must precede survey
+completion and uses at most $\lfloor st\rfloor$ coarse readings. When $T<2$,
+at every $t\in[T,T+1)$ the survey is still incomplete and at most $sT$ coarse readings
+are available. These time intervals are disjoint and contained in $[0,3]$. If $T=\infty$
+we use only the first interval.
+
+For each seed, Lemma~\ref{lem:conditional} with $H=3s$ bounds the probability of a positive report
+by the specified time at effect $x(u)$ by
+\[
+ \Phi\!\left(\sqrt{d^2v+x(u)^2s(s-1)/\Gamma^2}-z_R\right),
+\]
+where $v=t$ on the first interval and $v=T$ on the second. We used an upper bound on the
+integer count. The difference from $\Phi(d\sqrt v-z_R)$ is at most
+$x(u)\sqrt{s(s-1)}/(\Gamma\sqrt{2\pi})$, uniformly in the seed and time. At the two infinite
+quantiles the same bound holds by continuity.
+
+Integrate the survival probability over the union $I_R$ of these intervals. Since
+$I_R\subseteq[0,3]$ and $x(u)>0$, the loss from negative reports satisfies
+\[
+ \E_{x(u),\Gamma}\int_{I_R}\one\{\tau\le\lfloor st\rfloor,D=-1\}\,dt
+ \le 3\Prob_{x(u),\Gamma}(\tau\le3s,D=-1)\le3\alpha .
+\]
+The supremum
+over nuisance means dominates the averaged cost, so
+\[
+ r_\pi(u)\ \ge\ \E_R B_u(T,z_R)-3\alpha-
+   3x(u)\sqrt{s(s-1)}/(\Gamma\sqrt{2\pi}).
+\]
+Take the weighted average after division by $w(u_i)$. The same null seed law and
+conditional quantile serve all effects. Adding $\lambda(\E_R p_R/\alpha-1)\le0$
+preserves the lower bound. Bound the expectation below by the infimum in
+\eqref{eq:price}, then send $\Gamma$ to infinity. This order avoids requiring the
+conditional quantiles to converge. The bound holds for each fixed policy.
+\end{proof}
+
+\paragraph{Finite nuisance scale.}
+Replace the worst cost at each effect by its average under
+$\Prob_{x(u),\Gamma}$, retaining uniform directional validity.
+Before taking the limit, the proof of Lemma~\ref{lem:price} loses at most
+\[
+ \frac{3\kappa b\sqrt{s-1}}{\Gamma\sqrt{2\pi}}
+ \sum_i\frac{q_i}{w(u_i)\sqrt{u_i}}
+\]
+relative to the displayed fixed lower bound. For the weights below,
+the sum is $2\sqrt2 q+(1-q)/5$. Thus $\Gamma\ge 10^6 C_\Gamma\sqrt{s-1}$
+suffices for a loss below $10^{-6}$, with $C_\Gamma=58,83,115$ in row order.
+These conservative sufficient scales follow by substitution. The Gaussian
+law still has unbounded support. A hard bound on all deviations would
+require a different argument.
+
+Use weights $q$ and $1-q$ at $u=1/2$ and $25$, respectively.
+Here $\lambda$ prices null error. The remaining columns give the first screen
+time, the two screen cutoffs, the initial survey cutoff and the allowance
+for repeat surveys. The following parameters suffice for \cref{thm:finite}. Appendix~\ref{app:cert}
+shows that at $\alpha=10^{-6}$ even arbitrary reweighting and repricing in
+\eqref{eq:price} could add at most $0.001442$ to the reported lower bound.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$\alpha$ & $q$ & $\lambda$ & $\tau_1$ & $c_1$ & $c_2$ & $h_{\rm S}$ & $\varepsilon$\\
+\midrule
+$10^{-3}$ & .418 & .0692 & .170 & .903 & 1.697 & 4.1 & .00050\\
+$10^{-6}$ & .425 & .0365 & .120 & 1.450 & 2.911 & 5.5 & .00001\\
+$10^{-12}$& .415 & .0166 & .105 & 2.265 & 4.652 & 7.6 & .00001\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Two opportunities to switch instruments}\label{sec:rule}
+
+Write $Y_t=X(t)/\sqrt t$ for the standardized cumulative coarse sum. The first
+screen lets weak signals move to surveys quickly. The second gives borderline
+signals more time to accumulate evidence before committing to the coarse tests.
+The times and cutoffs were selected numerically. The proof below uses only the
+listed rational constants and requires no optimality of that selection.
+
+\begin{enumerate}
+\item At time $\tau_1$, switch to surveys if $|Y_{\tau_1}|<c_1$. Otherwise record
+$e=\sign(Y_{\tau_1})$ and continue coarse readings.
+\item At $\tau_2=t_0$, switch to surveys if $eY_{\tau_2}<c_2$, including a large
+reversal of sign. Otherwise, starting immediately at $t_0=\tau_2$, report $\sign(Y_{t_j})$
+at the first $|Y_{t_j}|\ge h_j$ in the table. Use all coarse observations to date.
+If none crosses, start surveys at $t_6$.
+\begin{center}
+\small
+\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+$\alpha$ & $j$ &0&1&2&3&4&5&6\\ \midrule
+$10^{-3}$ & $t_j$ &.322&.337&.425&.440&.521&.659&.841\\
+       & $h_j$ &3.445&5.717&5.717&3.892&3.660&3.641&3.387\\
+\midrule
+$10^{-6}$ & $t_j$ &.337&.415&.487&.571&.672&.791&.940\\
+       & $h_j$ &5.161&5.251&5.169&5.150&5.172&5.220&4.991\\
+\midrule
+$10^{-12}$ & $t_j$ &.408&.508&.601&.705&.841&1.068&1.500\\
+       & $h_j$ &7.339&7.290&7.270&7.288&7.335&7.373&7.288\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item Once surveys start, use only fresh surveys. Write $W_{ri}$ for the reading
+of coordinate $i$ in survey $r$. After survey $\ell$, compute
+\[
+ Z_\ell=\frac{\displaystyle\sum_{r=1}^{\ell}\sum_{i=1}^s W_{ri}}
+                   {\sqrt{\ell s}},\qquad
+ h_\ell^{\rm surv}=\sqrt{h_{\rm S}^2+4\log\ell}.
+\]
+Report $\sign(Z_\ell)$ if $|Z_\ell|\ge h_\ell^{\rm surv}$. Otherwise continue.
+\end{enumerate}
+
+For $1000\mid s$ all counts are integers. Pre-generate the coarse and survey streams
+independently. For either true sign, a wrong report requires a wrong-tail crossing
+on one of these streams. Even with reuse and selection, the error at every nonzero
+effect is bounded by
+\[
+ \sum_{j=0}^6\Phi(-h_j)+\sum_{\ell\ge1}\Phi(-h_\ell^{\rm surv})
+ \le \sum_{j=0}^6\Phi(-h_j)+2\phi(h_{\rm S})/h_{\rm S} < \alpha,
+\]
+by the normal tail bound and $\sum_{\ell\ge1}\ell^{-2}<2$. Here $\phi$ is the standard
+normal density. The strong law gives eventual decision since
+$h_\ell^{\rm surv}=o(\sqrt\ell)$.
+
+On $U$, the magnitude of the survey drift after $\ell$ surveys is at least $2b\sqrt\ell$.
+Since $\log\ell\le\ell-1$ and $h_{\rm S}\ge2$, the survey cutoff is at most
+$h_{\rm S}\sqrt\ell$. Put $\gamma=2b-h_{\rm S}>0$. Conditional on starting
+surveys, reaching survey $\ell+1$ requires a failure at $\ell$. Thus the expected
+number of additional surveys is at most
+\[
+ \sum_{\ell\ge1}\Phi(-\gamma\sqrt\ell)
+ \le \frac{\phi(0)}{\gamma(\exp(\gamma^2/2)-1)} < \varepsilon .
+\]
+The last inequality uses the allowance $\varepsilon$ in the table of screen parameters.
+
+\subsection{A single integral for the two screens}
+The rule's law depends on $\beta$ only through $\theta$. Coarse readings
+have mean $\theta/\kappa$, and coordinate data enter only through fresh complete
+sums with law $N(s\theta,s)$. Thus the upper bound holds for every nuisance
+vector without any averaging. By reflection take a positive effect, so $X(t)$ has mean $dt$ and variance $t$.
+Put $Y=Y_{\tau_2}$ and $\rho=\sqrt{\tau_1/\tau_2}$. Given $Y=y$, the first statistic $Y_{\tau_1}$ has
+mean $d\sqrt{\tau_1}+\rho(y-d\sqrt{\tau_2})=\rho y$ and variance $1-\rho^2$.
+Increments after $\tau_2$ are independent of both statistics. Consequently
+\[
+ g(y)=\Pr(Y_{\tau_1}\ge c_1\mid y)=
+ \Phi\!\left(\frac{\rho y-c_1}{\sqrt{1-\rho^2}}\right),\qquad
+ P_1(d)=\Phi(d\sqrt{\tau_1}-c_1)+\Phi(-d\sqrt{\tau_1}-c_1).
+\]
+This cancellation of the drift in $g$ eliminates an integration variable.
+
+First charge a survey to every path, plus the coarse time to reach its last screen.
+This costs $1+\tau_1+(\tau_2-\tau_1)P_1(d)$, with a further $\varepsilon$ sufficient for any repeated
+surveys in expectation. Passing both screens with $e=-1$ requires $Y\le-c_2$. On
+that branch keep the survey charge and add the entire remaining coarse time $t_6-\tau_2$.
+
+On the positive branch, $Y_{\tau_1}\ge c_1$ and $y\ge c_2$. Remove the unit survey charge.
+If $y\ge h_0$, the rule reports immediately. Otherwise it pays $\Delta_1$ to reach
+$t_1$, where $\Delta_j=t_j-t_{j-1}$. For $j\ge1$, surviving through $t_j$ requires
+$X(t_j)<h_j\sqrt{t_j}$. Given $Y=y$ this last event has probability
+\[
+ Q_j(y,d)=\Phi\!\left(
+ \frac{h_j\sqrt{t_j}-y\sqrt{\tau_2}-d(t_j-\tau_2)}{\sqrt{t_j-\tau_2}}\right).
+\]
+Dropping all other crossing constraints upper bounds the probability of paying
+$\Delta_{j+1}$ for $j<6$, or of needing a survey for $j=6$. Thus the change to
+the original charge on this branch is bounded above in conditional expectation by
+\[
+ H(y,d)=-1+\one\{y<h_0\}
+ \left[\Delta_1+\sum_{j=1}^{5}\Delta_{j+1}Q_j(y,d)+Q_6(y,d)\right].
+\]
+Integrating over $Y$ with the first-screen probability gives
+\begin{equation}\label{eq:certificate}
+\begin{aligned}
+ r_\pi(u)\le{}&1+\tau_1+(\tau_2-\tau_1)P_1(d)+(t_6-\tau_2)\Phi(-c_2-d\sqrt{\tau_2})+\varepsilon\\
+              &+\int_{c_2}^\infty \phi(y-d\sqrt{\tau_2})\,g(y)\,H(y,d)\,dy .
+\end{aligned}
+\end{equation}
+The integral includes the saving when a survey is avoided, so its integrand can
+be negative. Appendix~\ref{app:cert} encloses both signs and evaluates
+\eqref{eq:price} and \eqref{eq:certificate} over the full parameter ranges.
+This gives $L_{\fix}$ and $U_{\ad}$.
+\subsection{A precommitted policy}\label{sec:fixedup}
+Before observing data, draw a coin with success probability $p_{\rm f}$. On failure
+schedule fresh surveys immediately. On success schedule the coarse stream through
+time $v_6$ followed by surveys. At times $v_j$, report the current sign if
+$|Y_{v_j}|\ge k_j$. Use the same survey tests as in \cref{sec:rule}. Stopping can
+cancel later measurements, but the order is fixed.
+\begin{center}
+\small
+\begin{tabular}{@{}rrlrrrrrr@{}}
+\toprule
+$\alpha$ & $p_{\rm f}$ & $j$ &1&2&3&4&5&6\\\midrule
+$10^{-3}$&.803&$v_j$&.149&.198&.261&.345&.454&.590\\
+&&$k_j$&4.725&4.280&3.946&3.724&3.609&3.132\\
+$10^{-6}$&.694&$v_j$&.270&.341&.412&.489&.573&.667\\
+&&$k_j$&5.377&5.237&5.161&5.128&5.130&4.793\\
+$10^{-12}$&.647&$v_j$&.347&.413&.475&.537&.606&.686\\
+&&$k_j$&7.385&7.319&7.293&7.289&7.305&7.065\\
+\bottomrule
+\end{tabular}
+\end{center}
+Independence of the coin bounds directional error by
+$p_{\rm f}\sum_j\Phi(-k_j)+2\phi(h_{\rm S})/h_{\rm S}<\alpha$.
+Write $Q_j^{\rm f}=\Phi(k_j-d\sqrt{v_j})$. Survival through test $j$ requires
+missing its correct boundary. Charging the next increment only on survival gives
+\[
+ r_\pi(u)\le (1-p_{\rm f})(1+\varepsilon)+p_{\rm f}
+ \left[v_1+\sum_{j=1}^{5}(v_{j+1}-v_j)Q_j^{\rm f}
+             +(1+\varepsilon)Q_6^{\rm f}\right].
+\]
+On drift cells of width $1/5000$ evaluate each $Q_j^{\rm f}$ at the lower endpoint
+and bound $1/w(u)$ at the upper endpoint as in Appendix~\ref{app:cert}.
+This gives $U_{\fix}$.
+
+\subsection{A stopping problem below every adaptive policy}\label{sec:adlow}
+An adaptive procedure may decide whether to finish a survey after seeing coarse data.
+Give it a more favorable option. It can purchase a perfectly correct answer for
+one survey unit at any time. It can also report either sign early, paying a price
+under the null. This relaxation accounts for time spent choosing between routes.
+
+Use coarse drifts $\pm d_1,\pm d_2$, with $d_1=b\sqrt2$ and $b/5<d_2<b$.
+Place mass $p$ on the strong pair and $1-p$ on the weak pair, equally split
+between signs. Their benchmarks are $1/2$ and 1. For a null Brownian motion $X$,
+the mixture of likelihood ratios divided by the corresponding benchmarks is
+\[
+ G(t,y)=2p e^{-d_1^2t/2}\cosh(d_1 y)
+       +(1-p)e^{-d_2^2t/2}\cosh(d_2 y).
+\]
+Set $\Delta=1/64$ and let $Z$ be standard normal. For a
+price $\xi>0$ define $J_{128}=0$ and, backwards for $i=127,\ldots,0$,
+\begin{equation}\label{eq:relax}
+ J_i(y)=\min\left\{G(i\Delta,y),\ \frac{\xi}{2\alpha},\
+ \Delta G(i\Delta,y)+\E J_{i+1}(y+\sqrt\Delta Z)\right\}.
+\end{equation}
+The options buy, report, or continue. Use the following parameters.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\alpha$ & $p$ & $d_2$ & $\xi$\\\midrule
+$10^{-3}$&.356&1.602&.0513\\
+$10^{-6}$&.329&3.440&.0262\\
+$10^{-12}$&.311&5.682&.0130\\
+\bottomrule
+\end{tabular}
+\end{center}
+We claim that
+\begin{equation}\label{eq:adlow}
+ V_\ad(U)\ge J_0(0)-\xi-(1+p)\Delta.
+\end{equation}
+
+\paragraph{Reduction to coarse time.}
+Fix a policy. Under each of the four alternatives and the null, use the
+averaging law of Lemma~\ref{lem:missing}. Simulate the policy up to the first
+of the following occurrences. A request for the last unseen label buys the
+answer. A report before completion reports early. Reaching $2s$ coarse readings
+or $3s$ total actions without either event ends the simulation for free at
+coarse time 2. In this last case pad the coarse stream to time 2 if needed.
+Ties may favor the free end. Ignore the cost of incomplete coordinate readings.
+A purchase costs one in addition to elapsed coarse time, because the last
+requested reading would complete at least $s$ coordinate actions.
+Thus simulated cost is at most actual cost pathwise and is bounded by 3.
+
+Use the simulator of Lemma~\ref{lem:missing} with $s-1$ latent means. Replace their
+joint law at each alternative by their null law. By the Gaussian shift calculation
+in that lemma, total variation is at most
+$|x|\sqrt{s(s-1)}/(\Gamma\sqrt{2\pi})$ at signed effect $x$.
+This vanishes at fixed $s$ as $\Gamma\to\infty$. The change in each expected
+simulated cost is at most three times this distance. Under the null the simulation
+is unchanged. Each sign is reported early with null probability at most $\alpha$
+by finite-horizon continuity from the opposite sign. After replacement all
+variables except coarse observations can be generated from independent
+randomness with a common law.
+
+\paragraph{Time rounding and pricing.}
+Embed the coarse observations as increments of $X$ with the corresponding drift
+and round each simulated decision up to a multiple of $\Delta$. Give the observer
+the entire path up to the rounded time. A terminal decision rounded to 2 may
+take the free end. The extra elapsed cost is at most $\Delta$ on each path,
+hence at most $(1+p)\Delta$ after weighting and normalization. Charge
+$\xi/(2\alpha)$ under the null for an early report of either sign. Its expected
+charge is at most $\xi$.
+
+At a grid time the likelihood ratio for drift $d$ relative to zero is
+$\exp(dX(t)-d^2t/2)$ even for the full observed path, since conditional bridges
+are drift independent. Therefore the weighted expenditure for a purchase
+or for one further time step equals its null expectation weighted by $G$.
+The reporting price is already under the null. Independent future increments
+and backward induction give \eqref{eq:relax} as the minimum of this objective,
+even with additional independent randomness and access to past paths.
+The original supremum dominates the weighted average. Letting $\Gamma$ tend
+to infinity proves \eqref{eq:adlow}. Appendix~\ref{app:dp} verifies the lower
+enclosures with integer arithmetic.
+
+\subsection{Transferring the rules across dimensions}\label{sec:transfer}
+All calculations in coarse time use $d=b/\sqrt u$ and survey drift $\kappa d$.
+Neither depends on $s$ at fixed $\alpha,u$. The lower bounds work for every
+integer $s\ge3$. Both upper constructions have coarse times in thousandths.
+For $1000\mid s$ they are exact action counts. Otherwise, at any required time
+$t$ acquire $\lceil st\rceil$ cumulative coarse observations and simulate $X(t)$
+by a conditional Brownian bridge within the last physical increment. Use the
+same bridge for all queries in that increment and hide unused endpoints from
+the simulated rule, as in \cref{thm:delay}. The virtual law is unchanged.
+Only the final coarse count is rounded, so the added cost is less than $1/s$ in
+survey units and at most $2/s$ after normalization. The fixed rule still has a
+prescheduled order. Together with the numerical enclosures in the appendices
+this proves \cref{thm:finite}. \hfill$\square$
+
+\section{Asymptotic values}\label{sec:asymptotic}
+%======================================================================
+
+In this section take $\alpha=1/s$ and $b=\sqrt{2\log s}$. Recall the rent-or-buy cost of buying at time $t$ when the coarse route needs time $u$,
+\[
+K(t,u)=\begin{cases}u,&u\le t,\\1+t,&u>t,\end{cases}\qquad
+G(U)=\inf_\nu\sup_{u\in U}\frac{\int K(t,u)\,\nu(dt)}{w(u)},
+\]
+with $\nu$ over laws on $[0,25]$. Put $\eta=b^{-1/2}$, $\delta=b^{-1/4}$ and $I_s=[\delta,25]$.
+
+\begin{figure}[hb]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,font=\small]
+\definecolor{coarse}{HTML}{244E73}
+\definecolor{survey}{HTML}{00776A}
+\node[anchor=east] at (-.16,1.2) {$u\le T$};
+\node[anchor=east] at (-.16,0) {$u>T$};
+\draw[dashed,gray] (3,-.31)--(3,1.58);
+\node[above] at (3,1.54) {Planned switch $T$};
+\fill[coarse] (0,1.02) rectangle (1.95,1.38);
+\node[white] at (.975,1.2) {Coarse};
+\node[anchor=west] at (2,1.2) {$u$};
+\fill[coarse] (0,-.18) rectangle (3,.18);
+\node[white] at (1.5,0) {Coarse};
+\fill[survey] (3,-.18) rectangle (5.35,.18);
+\node[white] at (4.175,0) {One survey};
+\node[anchor=west] at (5.43,0) {$T+1$};
+\node[anchor=west] at (6.85,1.2) {Cost $u$};
+\node[anchor=west] at (6.85,0) {Cost $T+1$};
+\end{tikzpicture}
+\caption{Two possible costs for one precommitted threshold in the limiting game. The upper path resolves before switching. On the lower path the laboratory pays for the coarse readings and then for the full survey. At a tie the coarse test suffices.}
+\end{figure}
+\begin{theorem}[Uniform comparison]\label{thm:uniform}
+As $s\to\infty$, uniformly over nonempty $U\subseteq I_s$ (including sets that vary with $s$),
+\[
+V_\ad(U)=1+O(\eta),\qquad V_\fix(U)=G(U)+O(\eta).
+\]
+For each $s$ one adaptive policy attains the first bound simultaneously over $I_s$.
+\end{theorem}
+
+\begin{theorem}[Interval of effects]\label{thm:interval}
+For $0<a<1$, $G([a,25])=C_a:=\big(1-(1-a)e^{a-1}\big)^{-1}$. Hence for $\delta\le a<1$ the ratio
+$V_\fix([a,25])/V_\ad([a,25])$ equals $C_a+O(\eta)$, and at $a=\delta$ it tends to $e/(e-1)$.
+\end{theorem}
+
+\begin{proposition}[Finite grids of effects]\label{prop:grid}
+For $0=v_0<v_1<\dots<v_k=1$, $k\ge2$, evaluated at $\{v_1,\dots,v_{k-1},25\}$, with
+$d_i=v_i-v_{i-1}$ and $S_i=\prod_{h\le i}(1-d_h)$, the game value is $(1-S_k)^{-1}$. Equal gaps give
+$[1-(1-1/k)^k]^{-1}$, which is $4/3$ at $k=2$; for a pair $\{a,25\}$ the value is
+$(1-a(1-a))^{-1}$.
+\end{proposition}
+
+Proofs are in Appendix~\ref{app:asymptotic}; they use \cref{thm:reduction}
+for the lower bound and explicit threshold and pilot constructions for the upper bounds.
+
+\paragraph{How slow is ``asymptotic''?} The remainders are $O(\eta)$ with $\eta=(2\log s)^{-1/4}$:
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$s$ & $10^6$ & $10^{12}$ & $\approx10^{136}$ & $\approx10^{2171}$\\
+\midrule
+$b=\sqrt{2\log s}$ & 5.26 & 7.43 & 25 & 100\\
+$\eta=b^{-1/2}$ & 0.44 & 0.37 & 0.20 & 0.10\\
+$\delta=b^{-1/4}$ & 0.66 & 0.61 & 0.45 & 0.32\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The asymptotic comparison identifies the limiting game. The displayed rates alone yield no useful finite guarantee at these dimensions. Moreover the ``growing range'' $I_s$ barely
+grows: at $s=10^6$ its lower end is $0.66$, where the limiting ratio would be $C_{0.66}\approx1.32$, not
+$1.58$. The finite bounds in \cref{sec:finite} instead use the larger set $[1/2,25]$.
+
+\paragraph{Scaling.}
+The choices $\kappa=10$ and $M=25$ ensure a survey drift of at least $2b$. More generally, the proof of the uniform comparison works with fixed upper endpoint $M\ge2$ and fixed $\kappa>\sqrt M$, $b=\sqrt{2\log(1/\alpha_s)}\to\infty$ and $b=o(s)$. Use $[b^{-1/4},M]$, threshold laws on $[0,M]$, $J=\lceil Mb\rceil$ and replace $s$ in the logarithms of the cutoffs by $1/\alpha_s$. The coarse drift is unchanged. A survey has drift at least $(1+\epsilon)b$ for fixed $\epsilon=\kappa/\sqrt M-1>0$, so its failure probability decays exponentially in $b^2$. For the fallback, $h_\ell^2\le b^2+2\log 4+4(\ell-1)$ gives a uniform margin at least $\epsilon b\sqrt\ell/2$ eventually. Integer rounding costs $O(1/(s\delta))=o(\eta)$. The constants 26 and 52 in the proof can be replaced by $1+M$ and $2(1+M)$. The interval game is unchanged when 25 is replaced by $M\ge2$, since the lower-bound row at $M$ then costs $1+(M-2)p\ge1$. These conditions separate confidence from dimension. The argument does not describe repeated purchases when a single survey is insufficient.
+\section{A fixed-confidence separation with deadlines}\label{sec:deadline}
+%======================================================================
+
+We now study a different objective at fixed confidence. Let $\alpha=10^{-4}$ and
+require a correct report by a deadline with probability at least $0.8$, uniformly over signs and
+nuisance. Let $s$ be a positive multiple of $20$, with the menu of \cref{sec:example}, and
+\[
+t_H=0.8s,\quad t_L=1.2s,\quad x_H(z)=\frac{10z}{\sqrt{0.8s}},\quad x_L(z)=\frac{z}{\sqrt s}.
+\]
+One policy must meet deadline $t_H$ at $|\theta|=x_H(z)$ and deadline $t_L$ at $|\theta|=x_L(z)$, while
+controlling directional error and deciding eventually at every nonzero effect. Let $z^*_C$ be the
+infimum of the multipliers $z>0$ for which a policy in class $C$ meets these requirements.
+
+\begin{theorem}[Fixed confidence]\label{thm:deadline}
+An adaptive rule succeeds at $z=5.6$. Every fixed schedule mixture fails at $z=7.7$ with the original
+deadlines, and also fails at $z=5.6$ when both deadlines are extended by $0.15s$. Hence
+$z^*_\fix/z^*_\ad\ge11/8$.
+\end{theorem}
+
+\begin{proof}
+\emph{Adaptive rule.} Take $0.2s$ coarse readings. If the absolute standardized pilot exceeds $1.7$,
+continue to $0.8s$ coarse readings in total; otherwise take one survey. Test only the chosen branch,
+at cutoff $4$. The directional error is at most $2\Phi(-4)<10^{-4}$. At the strong positive effect the
+pilot and full coarse means are $2.8$ and $5.6$, so success is at least
+$\Phi(1.1)+\Phi(1.6)-1>0.809$. At the weak positive effect the pilot mean is below $0.26$ and the survey
+mean is $5.6$, so success is at least $1-\Phi(-1.44)-\Phi(-1.7)-\Phi(-1.6)>0.825$. Reflection handles
+negative effects. If unresolved, continue with independent cumulative surveys at cutoffs
+$\sqrt{2\log(2\ell^2/\gamma)}$, $\gamma=10^{-4}-2\Phi(-4)>0$, which spend at most $\gamma$ and ensure
+eventual decision.
+
+\emph{Fixed lower bound.} Extend both deadlines by $hs$, $h\in\{0,0.15\}$. Let $B$ be the event, fixed
+by the seed, that the schedule completes a survey by the extended late deadline. On $B$ at most
+$(0.2+h)s$ coarse readings precede the early deadline, and no survey is complete there; on $B^c$ no
+survey is complete at the late deadline. Intersect the two correct-by-deadline events with $B$ and
+$B^c$ respectively and apply Lemma~\ref{lem:missing} with $\Gamma\to\infty$ to each; the remaining parts have
+total probability at most $\Prob(B)+\Prob(B^c)=1$. So the limit superior of the sum of the two prior-averaged success probabilities is at
+most
+\[
+1+\Phi\Big(z\sqrt{(0.2+h)/0.8}-3.7\Big)+\Phi\Big(\frac{z\sqrt{(1.2+h)}}{10}-3.7\Big),
+\]
+using $z_{10^{-4}}>3.7$. This is below $1.563$ at $(z,h)=(7.7,0)$ and below $1.506$ at $(5.6,0.15)$,
+contradicting the required $1.6$, and the bound increases in $z$, so smaller $z$ fail too.
+The fixed infimum is finite (a coarse-only test at the early deadline works for large $z$), and the
+adaptive infimum is positive by Lemma~\ref{lem:missing} at the early deadline. So the ratio is at least
+$7.7/5.6=11/8$.
+\end{proof}
+
+All constants were verified with outward rational bounds on $\Phi$ (Taylor polynomials of degree $69$
+and $70$ for $e^{-u^2/2}$ on $[0,4]$ and Machin's formula for $\pi$); see \texttt{experiments.py}.
+
+
+\section{Why linear delay can be necessary}\label{sec:linear}
+A modest multiplicative gain can require many more observations. We compare
+one fixed policy with the adaptive benchmark optimized at each magnitude.
+
+\begin{proposition}[Additive excess in actions]\label{prop:linear}
+In the model of \cref{sec:example} take $\kappa=10$, $\alpha=1/s$ and
+$U_0=\{1/2,25\}$. Put $r^*(u)=\inf_{\pi\in\ad}r_\pi(u)$ in survey units.
+Then $\sigma=s$ and
+\[
+ \inf_{\pi\in\fix}\max_{u\in U_0}
+ s\big(r_\pi(u)-r^*(u)\big)=s/4+o(s).
+\]
+The same expansion holds with $r^*$ replaced by the cost of one common
+adaptive policy attaining both pointwise bounds up to $o(1)$.
+\end{proposition}
+
+\begin{proof}
+For large $s$, both indices belong to $I_s$. Apply \cref{thm:uniform} to
+singletons to get $r^*(1/2)=1/2+O(\eta)$ and $r^*(25)=1+O(\eta)$.
+The common pilot construction has these costs simultaneously by its uniform
+upper bound and the singleton lower bounds.
+
+Fix any precommitted policy. The lower comparison in Appendix~\ref{app:asymptotic}
+uses one law of $T'$ at both indices. Replace $T'<1/2$ by zero and
+$T'\ge1/2$ by $1/2$. In the first case both game costs fall from $1+T'$
+to 1. In the second the first cost remains $1/2$. The second originally
+equals $1+T'$ if $T'<25$ and 25 otherwise, so it is at least the new
+cost $3/2$. If $q=\Prob(T'\ge1/2)$, the policy's cost pair is therefore
+at least $(1-q/2,1+q/2)-O(\eta)(1,1)$ componentwise, with an error
+independent of the policy. Subtract the two adaptive benchmarks. The larger
+excess in survey units is at least
+$\max\{(1-q)/2,q/2\}-O(\eta)\ge1/4-O(\eta)$.
+
+Conversely, implement the fixed threshold law with equal mass at 0 and $1/2$.
+Its costs are at most $3/4+O(\eta)$ and $5/4+O(\eta)$ by the upper construction,
+including upward rounding at a tie. Subtracting the singleton lower bounds gives
+at most $1/4+O(\eta)$ for each excess. Multiply by $s$ and use $\eta\to0$.
+The design calculation in \cref{sec:general} gives $\sigma=s$.
+\end{proof}
+The best universal leading constant between $1/4$ and 1 is open.
+\section{Discussion}
+The laboratory example illustrates a way to use the Gaussian model twice. Before the last coordinate arrives, a comparison of experiments bounds the probability of an early report. After a pilot, independent future increments give upper bounds on the cost of a specific decision rule. To prove a benefit from changing measurement order it suffices for the two bounds to cross. Neither side requires estimating an error probability of one in a million by repeated simulation.
+
+\subsection*{Limitations}
+The transfer theorem concerns a single contrast with independent Gaussian
+noise of known covariance. The separation uses unrestricted coordinate
+means. A known bound on deviations may make a partial survey informative.
+The percentages compare optimal worst normalized expectations under
+the benchmark $w$. They need not hold pointwise. Exact finite minimax
+values and the optimal number of screening decisions remain open.
+
+\paragraph{A possible application.}
+Consider calibration of a sensor array. A noisy shared channel measures
+an attenuated average offset. Reading each sensor individually takes one
+measurement per device. An instrument can use the aggregate trace to decide
+when to start a full pass. The choice of pooled and individual measurements
+also occurs in group testing \cite{dorfman}, where the observation model
+differs. Applying our bounds to hardware would require validating the
+linear response, independent errors, known variances and equal per-reading
+costs. Shared drift or unequal acquisition costs would change the experiment.
+
+
+\clearpage
+\begin{thebibliography}{25}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agarwal et~al.(2017)Agarwal, Agarwal, Assadi, and Khanna]{agarwal}
+A.~Agarwal, S.~Agarwal, S.~Assadi, and S.~Khanna.
+\newblock Learning with limited rounds of adaptivity: Coin tossing, multi-armed
+  bandits, and ranking from pairwise comparisons.
+\newblock In \emph{Proceedings of the 2017 Conference on Learning Theory},
+  volume~65 of \emph{PMLR}, 2017.
+
+\bibitem[Arias-Castro et~al.(2013)Arias-Castro, Cand{\`e}s, and
+  Davenport]{ariascastro2013adaptive}
+E.~Arias-Castro, E.~J. Cand{\`e}s, and M.~A. Davenport.
+\newblock On the fundamental limits of adaptive sensing.
+\newblock \emph{IEEE Transactions on Information Theory}, 59, 2013.
+\newblock \doi{10.1109/TIT.2012.2215837}.
+
+\bibitem[Castro(2014)]{castro}
+R.~M. Castro.
+\newblock Adaptive sensing performance lower bounds for sparse signal detection
+  and support estimation.
+\newblock \emph{Bernoulli}, 20:\penalty0 2217--2246, 2014.
+\newblock \doi{10.3150/13-BEJ555}.
+
+\bibitem[Chernoff(1959)]{chernoff1959sequential}
+H.~Chernoff.
+\newblock Sequential design of experiments.
+\newblock \emph{Annals of Mathematical Statistics}, 30, 1959.
+\newblock \doi{10.1214/aoms/1177706205}.
+
+\bibitem[Dinitz et~al.(2023)Dinitz, Im, Lavastida, Moseley, and
+  Vassilvitskii]{dinitz2023tail}
+M.~Dinitz, S.~Im, T.~Lavastida, B.~Moseley, and S.~Vassilvitskii.
+\newblock Controlling tail risk in online ski-rental.
+\newblock \emph{arXiv:2308.05067}, 2023.
+
+\bibitem[Dorfman(1943)]{dorfman}
+R.~Dorfman.
+\newblock The detection of defective members of large populations.
+\newblock \emph{Annals of Mathematical Statistics}, 1943.
+\newblock \doi{10.1214/aoms/1177731363}.
+
+\bibitem[Elfving(1952)]{elfving}
+G.~Elfving.
+\newblock Optimum allocation in linear regression theory.
+\newblock \emph{Annals of Mathematical Statistics}, 23, 1952.
+\newblock \doi{10.1214/aoms/1177729442}.
+
+\bibitem[Fiez et~al.(2019)Fiez, Jain, Jamieson, and
+  Ratliff]{fiez2019transductive}
+T.~Fiez, L.~Jain, K.~Jamieson, and L.~Ratliff.
+\newblock Sequential experimental design for transductive linear bandits.
+\newblock In \emph{Advances in Neural Information Processing Systems 32}, 2019.
+
+\bibitem[Haupt et~al.(2011)Haupt, Castro, and Nowak]{haupt}
+J.~Haupt, R.~M. Castro, and R.~Nowak.
+\newblock Distilled sensing: Adaptive sensing for sparse detection and
+  estimation.
+\newblock \emph{IEEE Transactions on Information Theory}, 2011.
+\newblock \doi{10.1109/TIT.2011.2162269}.
+
+\bibitem[Jin et~al.(2024)Jin, Yang, Tang, Xiao, and Xu]{jin}
+T.~Jin, Y.~Yang, J.~Tang, X.~Xiao, and P.~Xu.
+\newblock Optimal batched best arm identification.
+\newblock In \emph{Advances in Neural Information Processing Systems 37}, 2024.
+
+\bibitem[Karlin et~al.(1994)Karlin, Manasse, McGeoch, and
+  Owicki]{karlin1994competitive}
+A.~R. Karlin, M.~S. Manasse, L.~A. McGeoch, and S.~S. Owicki.
+\newblock Competitive randomized algorithms for nonuniform problems.
+\newblock \emph{Algorithmica}, 11:\penalty0 542--571, 1994.
+\newblock \doi{10.1007/BF01189993}.
+
+\bibitem[Kaufmann et~al.(2016)Kaufmann, Capp{\'e}, and
+  Garivier]{kaufmann2016complexity}
+E.~Kaufmann, O.~Capp{\'e}, and A.~Garivier.
+\newblock On the complexity of best-arm identification in multi-armed bandit
+  models.
+\newblock \emph{Journal of Machine Learning Research}, 17, 2016.
+
+\bibitem[Keener(1984)]{keener}
+R.~Keener.
+\newblock Second order efficiency in the sequential design of experiments.
+\newblock \emph{Annals of Statistics}, 12, 1984.
+\newblock \doi{10.1214/aos/1176346503}.
+
+\bibitem[Lalitha et~al.(2018)Lalitha, Ronquillo, and Javidi]{lalitha2017target}
+A.~Lalitha, N.~Ronquillo, and T.~Javidi.
+\newblock Improved target acquisition rates with feedback codes.
+\newblock \emph{IEEE Journal of Selected Topics in Signal Processing},
+  12:\penalty0 871--885, 2018.
+\newblock \doi{10.1109/JSTSP.2018.2850751}.
+\newblock arXiv:1712.05865.
+
+\bibitem[Li et~al.(2025)Li, Sun, Zhang, Hajiesmaili, Wu, Yang, and
+  Gao]{li2025combinatorial}
+Z.~Li, B.~Sun, Z.~Zhang, M.~Hajiesmaili, B.~Wu, L.~Yang, and Y.~Gao.
+\newblock Combinatorial ski rental problem: robust and learning-augmented
+  algorithms.
+\newblock In \emph{Advances in Neural Information Processing Systems 38}, 2025.
+
+\bibitem[Liang et~al.(2018)Liang, Mu, and Syrgkanis]{liang2018myopic}
+A.~Liang, X.~Mu, and V.~Syrgkanis.
+\newblock Optimal and myopic information acquisition.
+\newblock \emph{arXiv:1703.06367v4}, 2018.
+
+\bibitem[Liang et~al.(2022)Liang, Mu, and Syrgkanis]{liangjournal}
+A.~Liang, X.~Mu, and V.~Syrgkanis.
+\newblock Dynamically aggregating diverse information.
+\newblock \emph{Econometrica}, 90, 2022.
+\newblock \doi{10.3982/ECTA18324}.
+
+\bibitem[Maiti et~al.(2026)Maiti, Xu, and Jamieson]{maiti2026adaptivity}
+A.~Maiti, Y.~Xu, and K.~Jamieson.
+\newblock On the power of adaptivity for $\varepsilon$-best arm identification
+  in linear bandits.
+\newblock In \emph{Proceedings of the Thirty Ninth Conference on Learning
+  Theory}, volume 336 of \emph{PMLR}, pages 4911--4968, 2026.
+\newblock arXiv:2605.15663.
+
+\bibitem[Meisami(2026)]{meisami2026optimal}
+A.~Meisami.
+\newblock Optimal-value estimation in linear bandits: geometry, randomization,
+  and adaptivity.
+\newblock \emph{arXiv:2612.11476}, 2026.
+
+\bibitem[Naghshvar and Javidi(2013{\natexlab{a}})]{active}
+M.~Naghshvar and T.~Javidi.
+\newblock Active sequential hypothesis testing.
+\newblock \emph{Annals of Statistics}, 41, 2013{\natexlab{a}}.
+\newblock \doi{10.1214/13-AOS1144}.
+\newblock arXiv:1203.4626.
+
+\bibitem[Naghshvar and Javidi(2013{\natexlab{b}})]{naghshvar2012sequentiality}
+M.~Naghshvar and T.~Javidi.
+\newblock Sequentiality and adaptivity gains in active hypothesis testing.
+\newblock \emph{IEEE Journal of Selected Topics in Signal Processing}, 7,
+  2013{\natexlab{b}}.
+\newblock \doi{10.1109/JSTSP.2013.2261279}.
+\newblock arXiv:1211.2291.
+
+\bibitem[Nielsen et~al.(2025)Nielsen, Rohwedder, and Schewior]{nielsen}
+M.~A. Nielsen, L.~Rohwedder, and K.~Schewior.
+\newblock Non-adaptive evaluation of $k$-of-$n$ functions: Tight gap and a
+  unit-cost {PTAS}.
+\newblock In \emph{APPROX/RANDOM}, 2025.
+\newblock \doi{10.4230/LIPIcs.APPROX/RANDOM.2025.26}.
+
+\bibitem[Pukelsheim and Rieder(1992)]{pukelsheim1992rounding}
+F.~Pukelsheim and S.~Rieder.
+\newblock Efficient rounding of approximate designs.
+\newblock \emph{Biometrika}, 79:\penalty0 763--770, 1992.
+\newblock \doi{10.1093/biomet/79.4.763}.
+
+\bibitem[Sagnol(2011)]{sagnol2011socp}
+G.~Sagnol.
+\newblock Computing optimal designs of multiresponse experiments reduces to
+  second-order cone programming.
+\newblock \emph{Journal of Statistical Planning and Inference}, 141:\penalty0
+  1684--1708, 2011.
+\newblock \doi{10.1016/j.jspi.2010.11.031}.
+
+\bibitem[Soare et~al.(2014)Soare, Lazaric, and Munos]{soare}
+M.~Soare, A.~Lazaric, and R.~Munos.
+\newblock Best-arm identification in linear bandits.
+\newblock In \emph{Advances in Neural Information Processing Systems 27}, 2014.
+
+\end{thebibliography}
+
+
+\clearpage
+\appendix
+%======================================================================
+\section{Proofs of the asymptotic results}\label{app:asymptotic}
+%======================================================================
+
+Throughout, $z_s=\Phi^{-1}(1-1/s)=b+O(\log b/b)$, $\eta=b^{-1/2}$, $\delta=b^{-1/4}$, and
+$I_s=[\delta,25]$.
+
+\subsection{Asymptotic lower bounds}
+Apply \cref{thm:reduction} with the test time $t^*=(1-\eta)u$. Then
+$F_u(t^*)=\Phi(b\sqrt{1-\eta}-z_s)+1/s$. Since $b(1-\sqrt{1-\eta})\ge b\eta/2=\sqrt b/2$ while
+$z_s-b=O(\log b/b)$, the argument of $\Phi$ is at most $-\sqrt b/3$ for large $s$, so
+$\epsilon_s:=F_u(t^*)=o(b^{-m})$ for every fixed $m$, uniformly in $u$. Put $T'=\min\{T/(1-\eta),25\}$.
+Checking the two cases $u\le T'$ and $u>T'$ shows $K(T,(1-\eta)u)\ge(1-\eta)K(T',u)$ for $u\le25$
+(in the first case both sides equal $(1-\eta)u$; in the second the left side is $1+T\ge(1-\eta)(1+T')$).
+Since $K(T,t^*)\le1+t^*\le26$, for every fixed policy with $\nu'$ the law of $T'$,
+\[
+r_\pi(u)\ \ge\ (1-\eta)\int K(T',u)\,\nu'(dT')-26\,\epsilon_s ,
+\]
+and dividing by $w(u)\ge\delta$ gives $V_\fix(U)\ge(1-\eta)G(U)-26\epsilon_s/\delta$. For adaptive policies, $\tau/s\ge\min(t^*,1)$ outside
+the same event, so $V_\ad(U)\ge1-\eta-26\epsilon_s/\delta$. This charges the whole failure
+probability without conditioning on the seed, which matters: a fixed policy may concentrate its error
+budget on selected schedules, so per-schedule error control cannot be assumed.
+
+\subsection{Implementing a threshold law (fixed upper bound)}
+Let $J=\lceil25b\rceil$, $\Delta=25/J$ and $v_j=j\Delta$. Given a threshold $t$ drawn from the seed,
+schedule coarse tests at cumulative counts $n_j=\lceil(1+\eta)sv_j\rceil$ for $j\le\lceil t/\Delta\rceil$,
+then one survey, then fallback surveys. A coarse test reports the sign when $|S_{n_j}|/\sqrt{n_j}\ge h$
+with $h=\sqrt{2\log(4s(J+1))}$; the survey uses the same cutoff; fallback stage $\ell$ uses the
+cumulative statistic over $\ell$ fresh surveys with cutoff $h_\ell=\sqrt{2\log(4s\ell^2)}$. By a union
+bound over the $J+1$ main tests and the fallback stages the directional error is below $1/s$. On
+$I_s$ the survey drift is at least $2b$ and $h_\ell\le1.5b\sqrt\ell$ eventually for all $\ell$, by $\log\ell\le\ell-1$. On entry the fallback therefore adds at most $F_s=1+\sum_{\ell\ge1}e^{-b^2\ell/8}=O(1)$ survey units in expectation. The strong law ensures termination for every nonzero effect.
+For $u\le t$ the test at $j=\lceil u/\Delta\rceil$ has drift at least $b\sqrt{1+\eta}$ and fails with
+probability $\rho_s\le e^{-b/18}$ eventually; the survey fails with at most the same probability.
+Thus for a fixed threshold
+\[
+r_t(u)\le(1+\eta)K(t,u)+(1+\eta)\Delta+1/s+(52+F_s)\rho_s ,
+\]
+and averaging over any threshold law proves $V_\fix(U)\le G(U)+O(\eta)$. Thresholds are rounded
+\emph{up} to the grid: rounding down can turn a tie $t=u$ into the expensive branch.
+
+\subsection{A pilot (adaptive upper bound)}
+Spend $m=\lceil s/b\rceil$ coarse readings on a pilot, used only to choose a plan. If the absolute
+standardized pilot sum exceeds $\lambda=b\sqrt{m/s}$, run the plan above with a long threshold $T$;
+otherwise run it with $t=0$. The chosen plan uses fresh data, so its error is that of a valid fixed
+plan. The pilot statistic is $N(\pm\lambda/\sqrt u,1)$, and the probability $p(u)$ of the wrong branch
+satisfies $p(u)\le2\exp\{-\tfrac12 b(1-u^{-1/2})^2\}$.
+
+Put $A_s=(1+\eta)\Delta+1/s+(52+F_s)\rho_s$. With $T=25$ (the original choice), choosing wrongly costs $|u-1|$ for every $u\le25$, so
+\[
+r_{\rm pilot}(u)\le m/s+(1+\eta)\big(w(u)+|u-1|\,p(u)\big)+A_s ,
+\]
+and the maximum of $|u-1|p(u)/w(u)$ over $I_s$ is $O(b^{-1/2})$, since for $u\ge1/2$ the ratio is at most $120d e^{-bd^2/2}$ with $d=|1-u^{-1/2}|$, while below $1/2$ it is at most $2\delta^{-1}e^{-b(\sqrt2-1)^2/2}$. As $m/(s\delta)=O(b^{-3/4})$, this proves the adaptive bound in
+\cref{thm:uniform}. With a cap $1<T<25$, the excess for $u>1$ is $u-1$ when $u\le T$ and $T$ when
+$u>T$; the second case has $p(u)\le2\exp\{-\tfrac12b(1-T^{-1/2})^2\}$, exponentially small, so any
+fixed cap $T>1$ keeps the same first-order guarantee. At $T=1$ this upper-bound argument fails. The ideal excess jumps from zero to one just above the threshold. For instance, set $u=1+2/\sqrt b$. The probability of choosing the long plan tends to $\Phi(-1)$. Even the last coarse test has mean below the cutoff by order $\sqrt b$, so a union bound over the tests gives vanishing crossing probability on this branch.
+This argument concerns a fixed choice of cap in the asymptotic proof. The finite rule in \cref{sec:finite} has different screens and a separate cost bound.
+
+\subsection{Interval game}
+Let $p=(1-a)e^{a-1}$ and $C_a=(1-p)^{-1}$.
+
+\emph{Lower bound.} Let $\mu_a$ put mass $a$ at $u=a$, density $(1-a)e^{a-u}$ on $(a,1)$ and mass $p$
+at $25$ (total mass one). Then
+$\E_{\mu_a}w=a\cdot a+\int_a^1v(1-a)e^{a-v}dv+p=a^2+(1-a^2-2p)+p=1-p$.
+For a threshold $t$ let $B(t)=\E_{\mu_a}K(t,u)$. For $t<a$, $B(t)=1+t$; at
+$t=a$, $B(a)=a^2+(1-a)(1+a)=1$; on $(a,1)$, $B'(t)=\Pr_{\mu_a}(u>t)-(1-a)e^{a-t}=0$; on $[1,25)$,
+$B(t)=1+p(t-1)$; and $B(25)=1+23p$. So $B\ge1$ everywhere, and the worst ratio is at least the ratio of
+averages, $1/(1-p)=C_a$.
+
+\emph{Matching law.} Put mass $q_0=(C_a-1)a/(1-a)$ at $t=0$ and density
+$f(t)=\frac{C_a-1}{1-a}e^{t-a}$ on $(a,1)$; the total is
+$(C_a-1)\big(e^{1-a}/(1-a)-1\big)=1$. With $M(u)=\E K(T,u)$: $M(a)=a+(1-a)q_0=C_a a$, and on $(a,1)$,
+$M'(u)=1-F(u)+f(u)=C_a$, so $M(u)=C_au$; since $T<1$ almost surely, $M(u)=C_a$ for $u\ge1$. As
+$a\to0$ the law tends to the continuous ski-rental density $e^t/(e-1)$ on $(0,1)$.
+
+\subsection{Finite effect grids}
+Only thresholds $v_0,\dots,v_{k-1}$ are needed: moving a threshold down to the preceding grid point
+keeps every short duration it served and saves on the others. Put duration masses $d_iS_{i-1}$ at
+$v_i$ ($i<k$) and $S_{k-1}$ at $25$; every threshold row then costs one on average, while the mean
+benchmark is $\sum_id_iS_{i-1}=1-S_k$. Set $S_0=1$ and $C=1/(1-S_k)$. Conversely give threshold $v_{i-1}$ mass
+$(C-1)d_i/S_i$; these telescope to one, and the cost increment from column $i-1$ to $i$ is $Cd_i$.
+For a pair $\{a,25\}$ the optimal law puts mass $q=(1-a)/(1-a+a^2)$ on threshold $a$.
+
+\subsection{Mean sample counts at a common nuisance vector}
+Define $W_C=\inf_{\pi\in C}\sup_{g\perp\one}\int\E^\pi_{x(u)\one+g}[\tau/s]\,d\mu_a(u)$. With $u\sim\mu_a$ and the nuisance fixed in advance (the supremum over nuisance outside the average),
+the averaged cost satisfies $W_\fix=1+O(\eta)$ and $W_\ad=1-(1-a)e^{a-1}+O(\eta)$, uniformly in
+$\delta\le a<1$: integrate the lower bound above over $u$ under the single nuisance law, use
+$B\ge1$, and use the immediate survey and the pilot for the upper bounds.
+
+%======================================================================
+
+\clearpage
+\section{Verification of the finite comparison}\label{app:cert}
+The certificate in \texttt{experiments.py} uses integer and rational arithmetic until display rounding. Decimal constants here denote exact rationals. The inequalities for
+$V_\fix$ and $V_\ad$ are checked before the final pass message. In decreasing order of error level the lower
+endpoints for $b$ are $3.716922$, $5.256521$, $7.433844$. Add $10^{-6}$ for
+each upper endpoint. Exponentiating the squared endpoints divided by two
+brackets $1/\alpha$.
+
+\paragraph{Lower bound.}
+Partition $[z_0,z_1]$ with step $0.002$, using $[1,5]$, $[3,7]$, $[6,9]$,
+respectively. For each cell use the left endpoint in $f_u$ and the right endpoint
+in $\Phi(-z)$. For $z<z_0$ keep just the price at $z_0$.
+For $z>z_1$ keep just the $B$ terms at $z_1$. These choices follow by monotonicity.
+Let $r_i=i/2000$ for $i=0,\ldots,4000$. In each cell $r_i\le T<r_{i+1}$, use for each
+$B_u$ the lower bound
+\[
+ 2000^{-1}\sum_{k=1}^{i}f_u(r_k,z)+f_u(r_{i+1},z).
+\]
+For $T\ge2$ use the full right sum without the last, extra term. Each bound holds
+throughout its cell because $f_u$ decreases with time. Minimize the weighted sum plus
+price over these cells and subtract the two penalties in \eqref{eq:price}.
+The time mesh bounds the integral even when it is finer than the action mesh.
+
+\paragraph{Upper bound.}
+Cover $[b/5,b\sqrt2]$ by cells $[d_-,d_+]$ of width $0.002$, rounding the endpoints outwards.
+In $P_1$ evaluate the increasing term at $d_+$ and the decreasing term at $d_-$.
+Use $d_-$ for the negative branch. Split the integral in \eqref{eq:certificate}
+exactly at $h_0$ and use cells $[l,r]$ of width at most $0.004$ on each side,
+from $c_2$ to 11. Discard the tail above 11 since $H=-1$ there.
+
+Below $h_0$, upper bound $H$ by using $Q_j(l,d_-)$, since $Q_j$ decreases in both
+arguments. Above $h_0$ use $-1$. Let $\bar H$ denote the resulting upper bound.
+If $\bar H\ge0$, multiply by upper bounds on $g(r)$ and the density at the smallest
+possible $|y-d\sqrt{\tau_2}|$. If $\bar H<0$, multiply by lower bounds on $g(l)$ and the
+density at the largest possible distance. Indeed, for $A=\phi(y-d\sqrt{\tau_2})g(y)\ge0$
+we have $AH\le A\bar H$, and multiplication by a negative number reverses the
+inequality for $A$. Multiply each result by the cell width and sum. The code
+encloses the square roots of times and time differences to within $10^{-6}$.
+
+Using the lower endpoint $b_-$ for $b$, multiply the cost bound by
+$\max(1,d_+^2/b_-^2)$ to cover $1/w(u)$ including the change at $u=1$.
+The resulting upper bounds and the fixed lower bounds appear in \cref{thm:finite},
+rounded outwards to six places. Upper bounds on directional error divided by
+$\alpha$ are $0.994178$, $0.991389$ and $0.981654$, respectively.
+The largest cell bound need not locate the worst effect.
+
+\paragraph{Elementary enclosures.}
+For a nonnegative rational $x$ the Taylor sum for $\exp(x)$ through degree $n$ is a
+lower bound. Add the first omitted term divided by $1-x/(n+2)$ for an upper bound
+when $x<n+2$. Use Machin's identity and alternating arctangent bounds to enclose
+$1/\sqrt{2\pi}$ between $0.3989422$ and $0.3989423$. On a normal grid $j/N$, $N=10000$,
+enclose $q=\exp(-1/(2N^2))$ by reciprocal bounds. The density at $j/N$ equals its
+preceding value times $q^{2j-1}$. Successive multiplications round outward at scale
+$10^{60}$. Left and right rectangles integrate the density back from 10 to zero,
+with the tail beyond 10 between zero and $\phi(10)/10$. Use reflection for negative
+arguments, monotonicity between nodes, and probability bounds at scale $10^{18}$.
+All square root bounds use integer square roots. The simulation in Appendix~\ref{app:fig} is separate from this proof.
+
+\clearpage
+\subsection*{How much can the weights improve Lemma~\ref{lem:price}?}
+Fix $\alpha=10^{-6}$. Let $\mathcal L$ be the supremum of the right side of
+\eqref{eq:price} over all finite sets of durations in $U$, all probability
+weights on them and all nonnegative prices. Then
+\[
+             1.387297\le\mathcal L\le1.388739 .
+\]
+The lower inequality is the fixed calculation above. For the upper inequality,
+replace the infimum over $(T,z)$ by an average under the following auxiliary law:
+\[
+ (T,z)=
+ \begin{cases}
+ (t,z_*)=(0.64364,4.6506)&\text{with probability }p=0.60385,\\
+ (0,+\infty)&\text{with probability }1-p .
+ \end{cases}
+\]
+This is a comparison inside the infimum. It need not correspond to an attainable
+statistical procedure. Since $p\Phi(-z_*)\le 10^{-6}$, the net price term is
+nonpositive for every $\lambda\ge0$. Drop it and the negative error correction.
+An average over durations cannot exceed its largest integrand. Hence
+\[
+ \mathcal L\le\sup_{u\in U}\frac{1-p+pB_u(t,z_*)}{w(u)}.
+\]
+For $u\ge1$ this is bounded pointwise by $1+pt$. For $u\le1$, set $x=1/u$ and
+$F(v)=\Phi(z_*-b\sqrt v)$. Substitution gives the expression
+\[
+ (1-p)x+p\left[\int_0^{tx}F(v)\,dv+xF(tx)\right],\qquad 1\le x\le2.
+\]
+In each cell $[l,r]$ of width $10^{-4}$, replace $x$ by $r$ except inside $F(tx)$,
+where $l$ gives an upper bound. Round $tr$ up to the next mesh point and
+integrate by left rectangles on the same mesh. The largest bound, including the
+case $u\ge1$, rounds up to $1.388739$. This leaves at most $0.001442$ for any
+improvement of the reported fixed lower bound through \eqref{eq:price}.
+It gives no upper bound on $V_\fix$ itself.
+
+The two-point auxiliary law was suggested by a numerical search. Its validity
+is checked directly. The calculation does not prove endpoint optimality.
+\clearpage
+\subsection*{Direct comparison with a single screen}
+A reduction in an upper bound could come entirely from a sharper analysis.
+To distinguish such a change from an actual improvement, we lower bound the
+cost of a second, fully specified policy at just one effect. This suffices
+because its worst cost is at least its cost at that effect.
+
+
+Fix $\alpha=10^{-6}$. Take $1000\mid s$. Consider the following specific alternative. At $p=0.2$ switch to the same surveys
+if $|Y_p|<2.44$. Otherwise test $|Y_t|\ge5.18$ at $t=0.3,0.4,\ldots,1.0$,
+reporting the current sign on a crossing and starting surveys at 1 if unresolved.
+Its error bound is $8\Phi(-5.18)+2\phi(5.5)/5.5<10^{-6}$.
+Take $d=3.1$, so $u=b^2/d^2\in[1,25]$ and $w(u)=1$. Write
+$p_\pm=\Phi(\pm d\sqrt p-2.44)$ and let $J_t=\Prob(Y_p\ge2.44,Y_t\ge5.18)$.
+Conditioning on $z=Y_p-d\sqrt p$ gives
+\[
+ J_t=\int_{2.44-d\sqrt p}^\infty
+ \phi(z)\Phi\!\left(\frac{z\sqrt p+dt-5.18\sqrt t}{\sqrt{t-p}}\right)\,dz .
+\]
+Charge zero on a negative pilot pass, $1.2$ if the pilot switches and 2 on a
+positive pass. In the last case only a coarse report at $t$ can reduce this charge,
+by $2-t$. A positive report there requires the event in $J_t$. A negative report
+saves at most $1.7$ and occurs with probability at most $\alpha$. Thus
+\[
+ r_{\rm single}(u)\ge 1.2(1-p_-)+0.8p_+
+ -\sum_{t\in\{0.3,0.4,\ldots,1.0\}}(2-t)J_t-1.7\alpha\ \ge\ 1.281926 .
+\]
+For each $J_t$ round its positive lower limit down, use cells of width at most
+$0.001$ up to 8 with density at the left and CDF at the right, then add $\Phi(-8)$.
+Consequently the new rule reduces worst normalized cost by at least
+$1-1.275440/1.281926>0.50\%$ against this particular alternative.
+Both the screens and the testing schedule changed. This comparison does not
+establish a gap against every single-screen rule.
+
+\paragraph{What the bounds compare.}
+Write $W(\pi)=\sup_{u\in U} r_\pi(u)/w(u)$ and let $\pi_2$ and $\pi_1$ denote the
+two-screen and single-screen rules, respectively. The two comparisons use different
+denominators.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Denominator bounded below by & Guaranteed reduction\\
+\midrule
+$1-V_\ad(U)/V_\fix(U)$ & $1.387297$ from Lemma~\ref{lem:price} & $>8.06\%$\\
+$1-W(\pi_2)/W(\pi_1)$ & $1.281926$ at $d=3.1$ & $>0.50\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both rows use $W(\pi_2)\le1.275440$. The first also uses $V_\ad(U)\le W(\pi_2)$.
+
+\paragraph{Selection and verification.}
+We searched over the two screen thresholds, the first screen time, seven test
+times and seven reporting thresholds. A constrained numerical search minimized
+a numerical approximation on a finite drift grid using Gaussian quadrature. The search used $10^{-5}$ as a proxy for the cost of repeated surveys. Verification at $\alpha=10^{-3}$ allows $0.00050$ instead. We then rounded the rule parameters to thousandths. Only the
+subsequent interval calculation establishes the inequalities for that rule.
+Changing the search, or finding a better local minimum, cannot invalidate
+the certificate for the printed constants.
+
+\clearpage
+\section{Enclosing the adaptive lower bound}\label{app:dp}
+For \eqref{eq:relax} the issue is how to bound a minimum between nodes, including
+at a change of decision. All continuation costs are nonnegative.
+
+\paragraph{Interpolation.}
+Fix time $i$ and a rule based on future increments, with any past state used
+by that rule treated as a fixed constant. Its null cost as a function of starting
+value $y$ is a nonnegative linear combination of
+$1,\exp(\pm d_1y),\exp(\pm d_2y)$. Indeed each purchase or waiting charge
+uses $G$ at $y$ plus a future increment, and the reporting price is constant.
+The pointwise infimum over these rules is $J_i$. The family is the same
+at all $y$ since any starting state can be built into the rule.
+
+Let $h=1/400$, and let $I_h$ denote linear interpolation on $h\mathbb Z$.
+For $|d|\le11$, interpolation of $\exp(dy)$ is at most
+$\exp(121h^2/8)\exp(dy)$. To see this, take the two endpoints with
+probabilities giving mean $y$. The log moment generating function of the centered
+variable vanishes with its first derivative at zero. Its second derivative is
+a tilted variance at most $h^2/4$. Integrate twice.
+Apply the bound to each rule. The interpolated endpoint minima
+are no larger than the interpolated costs of that rule. Taking the infimum
+at $y$ gives
+\[
+ J_i(y)\ge e^{-121h^2/8}(I_h J_i)(y).
+\]
+
+\paragraph{Convolution.}
+At a grid starting point, interpolation assigns the value $j$ nodes away
+a weight equal to the integral of a triangular tent of width $2h$ against
+the $N(0,\Delta)$ density centered at the starting point. The tent divided
+by $h$ is a probability density of mean $jh$ relative to that point and
+variance $h^2/6$. Jensen's inequality for the exponential gives the lower
+weight, including the interpolation discount,
+\[
+ w_j^-=\frac{h}{\sqrt{2\pi\Delta}}\exp\left\{
+ -\frac{j^2h^2}{2\Delta}-\frac{h^2}{12\Delta}-\frac{121h^2}{8}\right\}.
+\]
+Keep nodes $|y|\le12$ and offsets $|jh|\le1$, taking zero elsewhere.
+Starting with zero terminal values, convolve the lower values with these
+weights and take the minimum in \eqref{eq:relax}. This preserves lower bounds
+by induction. Symmetry permits storing only nonnegative states.
+
+\paragraph{Integer implementation.}
+The script rounds weights and values down at scale $10^{36}$.
+It brackets $d_1$ by integer square roots from the bounds on $b$ and uses
+the smaller drift for positive exponents and the larger for negative ones.
+It builds spatial exponentials and time discounts by repeated multiplication
+rounded down, using the exponential bounds of Appendix~\ref{app:cert} at degree 48.
+Convolution uses integer polynomial multiplication. The radix is a power of 256
+strictly greater than the scaled report price times the sum of scaled
+weights. Each coefficient is at most that product, so no carry reaches an
+adjacent coefficient. The final subtraction in \eqref{eq:adlow} uses exact
+fractions.
+
+
+\clearpage
+\section{Reading the finite comparison}\label{app:fig}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \yy in {1.1,1.2,1.3,1.4,1.5}{
+ \draw[gray!25] (0,{10*(\yy-1.06)}) -- (11.7,{10*(\yy-1.06)});
+ \node[left] at (0,{10*(\yy-1.06)}) {\yy};}
+\foreach \xx in {0.5,1,2,5,10,25}{
+ \node[below] at ({2.99*ln(2*\xx)},0) {\xx};}
+\draw[ink!60] (0,4.5)--(0,0)--(11.7,0);
+\node[rotate=90] at (-1.04,2.3) {Normalized mean cost};
+\node at (5.85,-.85) {Effect index $u$ (log scale)};
+\draw[ink,dashed] (0,3.27297)--(11.7,3.27297);
+\draw[sea,dashed] (0,2.1544)--(11.7,2.1544);
+\node[ink,fill=white,inner sep=1pt] at (7.6,3.27297) {Fixed minimax floor};
+\node[sea,fill=white,inner sep=1pt] at (9.05,2.1544) {Adaptive ceiling};
+\foreach \u/\yy/\e in {0.5/1.454736/0.007139,
+0.6/1.425239/0.007035,
+0.75/1.365233/0.006116,
+1.0/1.230568/0.004439,
+1.5/1.386831/0.003720,
+2.0/1.430185/0.003386,
+3.0/1.452657/0.003161,
+5.0/1.460501/0.003098,
+10.0/1.455895/0.003105,
+25.0/1.460864/0.003083}{
+ \draw[ink] ({2.99*ln(2*\u)},{10*(\yy-1.06-1.96*\e)})--({2.99*ln(2*\u)},{10*(\yy-1.06+1.96*\e)});
+ \fill[ink] ({2.99*ln(2*\u)},{10*(\yy-1.06)}) circle (2pt);}
+\foreach \u/\yy/\e in {0.5/1.264036/0.005963,
+0.6/1.252576/0.005747,
+0.75/1.230623/0.005203,
+1.0/1.114115/0.003939,
+1.5/1.240276/0.003262,
+2.0/1.266567/0.002905,
+3.0/1.242716/0.002387,
+5.0/1.201703/0.001795,
+10.0/1.175561/0.001313,
+25.0/1.161429/0.001050}{
+ \draw[sea] ({2.99*ln(2*\u)},{10*(\yy-1.06-1.96*\e)})--({2.99*ln(2*\u)},{10*(\yy-1.06+1.96*\e)});
+ \fill[sea] ({2.99*ln(2*\u)},{10*(\yy-1.06)}) +(-2pt,-2pt) rectangle +(2pt,2pt);}
+\fill[ink] (2,4.95) circle(2pt);\node[right] at (2.12,4.95) {Fixed mixture};
+\fill[sea] (6.4,4.95) +(-2pt,-2pt) rectangle +(2pt,2pt);\node[right] at (6.52,4.95) {Two screens};
+\end{tikzpicture}
+\caption{Each point averages 10,000 independent paths for one policy at
+$s=1000$, $\alpha=10^{-6}$. Bars show $\pm1.96$ estimated standard errors,
+sometimes smaller than the markers. The fixed floor applies to the worst
+normalized cost over the interval. A point below that line is compatible
+with the theorem.}
+\end{figure}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \yy in {1.0,1.1,1.2,1.3,1.4,1.5}{
+ \draw[gray!25] (0,{8*(\yy-.96)})--(11.7,{8*(\yy-.96)});
+ \node[left] at (0,{8*(\yy-.96)}) {\yy};}
+\draw[ink!60] (0,4.4)--(0,0)--(11.7,0);
+\draw[ink,dashed] (0,3.802)--(11.7,3.802);
+\draw[sea,dashed] (0,.32)--(11.7,.32);
+\foreach \x/\k/\l/\h/\v/\w in {1.4/3/1.343205/1.469920/1.158851/1.322912,4.1/6/1.387297/1.463997/1.146521/1.275440,9.5/12/1.397075/1.444554/1.118182/1.232556}{
+ \node[below] at (\x,0) {\k};
+ \draw[ink,line width=2.5pt] (\x,{8*(\l-.96)})--(\x,{8*(\h-.96)});
+ \draw[sea,line width=2.5pt] (\x,{8*(\v-.96)})--(\x,{8*(\w-.96)});}
+\node[ink,fill=white,inner sep=1pt] at (6.8,3.802) {Fixed limit};
+\node[sea,fill=white,inner sep=1pt] at (6.8,.32) {Adaptive limit};
+\node[rotate=90] at (-1.04,2.2) {Optimal normalized cost};
+\node at (5.85,-.8) {Error exponent $\log_{10}(1/\alpha)$};
+\end{tikzpicture}
+\caption{The vertical segments bound the two optimal values at each error
+level for $1000\mid s$. Dashed lines indicate the limits $C_{1/2}\simeq1.4353$
+and 1 along $\alpha=1/s$ as $s$ grows. No monotonicity between rows is assumed.}
+\end{figure}
+\clearpage
+\section{Reproduction and arithmetic certificate}
+The companion \texttt{experiments.py} uses only the Python standard library.
+From the directory containing the file, run
+\begin{verbatim}
+python3 -B -S experiments.py check
+python3 -B -S experiments.py certify
+python3 -B -S experiments.py simulate --power 6 --trials 10000
+\end{verbatim}
+The first command exercises both policies and the deadline arithmetic. The
+second verifies the three rows, including both directions of each interval.
+Append \texttt{--dimension 99 --power 3} to check a case off the time grid.
+The third reproduces the data for the cost profile using seed 20261219.
+Simulation samples the Gaussian sums directly, continues surveys until a
+decision and estimates costs at positive effects by symmetry. It cannot
+certify extrema or rare errors. The csv stores one record per completed
+configuration. Repeating the command skips completed records.
+
+The reported cost bounds use rational arithmetic with directed rounding.
+The source below is the arithmetic portion of the companion, including the
+deadline test. Its entry points are \texttt{check(power, dimension)} for each
+power in $\{3,6,12\}$ and \texttt{check\_deadlines()}. A complete verification
+took about one minute on one CPU with Python 3.12.16. The SHA-256 digest of
+the complete companion file is
+\begin{center}\small\texttt{123ecbdf2ad60e9c40dd53c42f946c9024e365383104e50ee04e65f3ccb5afbf}\end{center}
+\clearpage
+\begin{Verbatim}[fontsize=\scriptsize]
+from math import isqrt
+from fractions import Fraction as F
+
+if not __debug__: raise RuntimeError("Run without -O")
+# cdf step 1/N, internal scale B, external scale P
+N=10000
+B=10**60
+P=10**18
+def ceildiv(a,b):return -(-a//b)
+def scaled_exp(x,n=100):
+    # positive x, return rational bounds for exp(x)
+    term=total=F(1)
+    for j in range(1,n+1):
+        term=term*x/j
+        total+=term
+    assert x<n+2
+    return total,total+term*x/(n+1)/(1-x/(n+2))
+def atan(q):
+    t=sum(F((-1)**i,(2*i+1)*q**(2*i+1)) for i in range(20))
+    return t,t+F(1,41*q**41)
+SCALE=10**6
+def setup():
+    a,b=atan(5);c,d=atan(239)
+    assert F(3989422,10**7)**2*2*(16*b-4*c)<1<F(3989423,10**7)**2*2*(16*a-4*d)
+    lo,hi=scaled_exp(F(1,2*N*N),10)
+    ql,qh=int(B/hi),int(B/lo)+1
+    dl,dh=3989422*(B//10**7),3989423*(B//10**7)
+    low,high=[dl],[dh]
+    rl,rh=ql,qh
+    for i in range(1,10*N+1):
+        dl=dl*rl//B;dh=ceildiv(dh*rh,B)
+        low.append(dl);high.append(dh)
+        rl=rl*ql*ql//(B*B);rh=ceildiv(rh*qh*qh,B*B)
+    # survival tail at 10 from Mills. Integrate monotone density backwards.
+    l=0;h=ceildiv(high[-1]*N,10)
+    L=[0]*(10*N+1);H=L.copy()
+    for k in range(10*N,-1,-1):
+        if k<10*N:
+            l+=low[k+1]; h+=high[k]
+        L[k]=l*P//(B*N); H[k]=ceildiv(h*P,B*N)
+    assert H[-1]<=1
+    L[0]=H[0]=P//2
+    return L,H,[i*P//B for i in low],[ceildiv(i*P,B) for i in high]
+L,H,DLO,DHI=setup()
+def cdf_lo(i):
+    if i<0:return L[-i] if -i<=10*N else 0
+    return P-H[min(i,10*N)]
+def cdf_hi(i):return P-cdf_lo(-i)
+def sqrt_up(n,d):
+    i=isqrt(n//d)
+    return i+(i*i*d<n)
+# Times and cutoffs in thousandths. The price is in ten-thousandths.
+UNIT=1000
+# Per row: floor(1e6*b), 1000*q, price, z endpoints, first screen,
+# second cutoff, test times, test cutoffs, survey cutoff, survey excess.
+configs={
+ 3:(3716922,418,692,1,5,170,903,1697,
+    (322,337,425,440,521,659,841),(3445,5717,5717,3892,3660,3641,3387),4100,500),
+ 6:(5256521,425,365,3,7,120,1450,2911,
+    (337,415,487,571,672,791,940),(5161,5251,5169,5150,5172,5220,4991),5500,10),
+ 12:(7433844,415,166,6,9,105,2265,4652,
+    (408,508,601,705,841,1068,1500),(7339,7290,7270,7288,7335,7373,7288),7600,10)
+}
+
+def lower(inv_alpha,bh,q,price,z0,z1):
+    den=1000
+    step=2000 # integration mesh, independent of the action mesh
+    # shifts ceil(N * bh/SCALE * sqrt(t/u))
+    shifts=[[sqrt_up((N*bh)**2*i*ud,SCALE*SCALE*step*un) for i in range(1,2*step+1)]
+            for un,ud in [(1,2),(25,1)]]
+    def bound(z):
+        # z lower in each cell; returns scaled lower bound for the two-effect mixture
+        acc=0;vmin=10**50
+        for i,j in zip(*shifts):
+            v=2*q*cdf_lo(z-i)+(den-q)*cdf_lo(z-j)
+            vmin=min(vmin,acc+step*v)
+            acc+=v
+        return min(vmin,acc)
+    # All quantities use the same denominator before subtracting the price and sign error.
+    minval=10**60
+    for z in range(z0*N,z1*N,20):
+        pmin=cdf_lo(-z-20)
+        v=bound(z)*10000+pmin*inv_alpha*price*den*step
+        minval=min(v,minval)
+    minval=min(minval,bound(z1*N)*10000,cdf_lo(-z0*N)*inv_alpha*price*den*step)
+    lb=F(minval,P*den*step*10000)-F(price,10000)-F(3*(den+q),inv_alpha*den)
+    return lb
+
+def root(x):
+    return isqrt(x*SCALE*SCALE//UNIT)
+
+def upper(inv_alpha,bl,bh,a,c,C,times,cuts,hS,extra):
+    m,T=times[0],times[-1]
+    assert 0<a<m<T and len(times)==len(cuts)==7 and 0<C<cuts[0]
+    assert all(x<y for x,y in zip(times,times[1:]))
+    assert N%UNIT==0
+    assert 0<c and all(0<h<11*UNIT for h in cuts)
+    hs=F(hS,UNIT)
+    phi0=F(3989423,10**7)
+    err=sum(F(cdf_hi(-h*N//UNIT),P) for h in cuts)+2*phi0/(hs*scaled_exp(hs*hs/2)[0])
+    assert err<F(1,inv_alpha) and hs>=2
+    if inv_alpha==10**6:
+        assert 8*F(cdf_hi(-518*N//100),P)+2*phi0/(hs*scaled_exp(hs*hs/2)[0])<F(1,inv_alpha)
+    gap=2*F(bl,SCALE)-hs
+    assert gap>0 and phi0/(gap*(scaled_exp(gap**2/2)[0]-1)) < F(extra,SCALE)
+    # Y bins for the second standardized sum. Above 11 we omit negative costs.
+    h0=cuts[0]*N//UNIT
+    ystep=40
+    bins=[]
+    for start,end in ((C*N//UNIT,h0),(h0,11*N)):
+        for y in range(start,end,ystep):
+            Y=min(y+ystep,end)
+            # Probability of passing the positive first screen given Y=y.
+            # g(y) = Phi((sqrt(a)y-c sqrt(m))/sqrt(m-a)).
+            l=root(a)*y-(c*N//UNIT)*(root(m)+1)
+            r=(root(a)+1)*Y-(c*N//UNIT)*root(m)
+            gmin=cdf_lo(l//(root(m-a)+(l>=0)))
+            gmax=cdf_hi(ceildiv(r,root(m-a)+(r<0)))
+            bins.append((y,Y,gmin,gmax))
+    # In units 1/UNIT the cost difference from taking an immediate survey
+    # at m is -UNIT + dt_1 + sum_j w_j * Q_j. At y >= h0 it is just -UNIT.
+    coef=[]
+    for j in range(1,len(times)):
+        t=times[j];w=times[j+1]-t if t<T else UNIT
+        coef.append(((cuts[j]*N//UNIT)*(root(t)+1),t-m,root(t-m),w))
+    J=500 # drift step 1/J
+    rm=root(m)
+    top=F(0);arg=None
+    first=J*bl//(5*SCALE)
+    last=sqrt_up(2*(J*bh)**2,SCALE*SCALE)
+    for k in range(first,last):
+        # Bound first-screen probability by bounding each tail separately.
+        alo=k*N*root(a)//(J*SCALE)
+        ahi=ceildiv((k+1)*N*(root(a)+1),J*SCALE)
+        p1=cdf_hi(ahi-c*N//UNIT)+cdf_hi(-alo-c*N//UNIT)
+        ml=k*N*root(m)//(J*SCALE)
+        mh=ceildiv((k+1)*N*(root(m)+1),J*SCALE)
+        minus=cdf_hi(-C*N//UNIT-ml)
+        base=(UNIT+a)*P+(m-a)*p1+(T-m)*minus
+        integral=0
+        terms=[(h-k*N*length*SCALE//(J*UNIT),den,w) for h,length,den,w in coef]
+        for y,Y,gmin,gmax in bins:
+            if y>=h0:
+                diff=-UNIT*P
+            else:
+                diff=(times[1]-m-UNIT)*P
+                for v,den,w in terms:
+                    # upper CDF at d=k/J, second statistic y/N
+                    num=v-y*rm
+                    diff+=w*cdf_hi(ceildiv(num,den+(num<0)))
+            if diff<0:
+                far=max(abs(y-mh),abs(Y-ml))
+                density=DLO[far] if far<=10*N else 0
+                g=gmin
+            else:
+                near=max(0,y-mh,ml-Y)
+                density=DHI[min(near,10*N)]
+                g=gmax
+            integral+=(Y-y)*diff*density*g
+        v=F(base,UNIT*P)+F(integral,N*UNIT*P**3)+F(extra,SCALE)
+        norm=max(F(1),F(((k+1)*SCALE)**2,(J*bl)**2))
+        if norm*v>top: top,arg=norm*v,k
+    return top,arg,J,err
+
+def single_screen(inv_alpha,bl,bh):
+    # Old policy at d=3.1. Time in thousandths. Integrate over pilot noise.
+    assert bl>3100000 and bh<5*3100000 and N%10000==0
+    shift=31*N*root(200)//(10*SCALE)
+    start=244*N//100-ceildiv(31*N*(root(200)+1),10*SCALE)
+    assert start>0
+    pos=cdf_lo(shift-244*N//100)
+    neg=cdf_hi(-shift-244*N//100)
+    value=F(6*(P-neg)+4*pos,5*P)-F(17,10*inv_alpha)
+    for t in range(300,1001,100):
+        total=cdf_hi(-8*N)*N*P
+        base=31*N*t*SCALE//(10*UNIT)-(518*N//100)*root(t)
+        for x in range(start,8*N,10):
+            y=min(x+10,8*N)
+            num=base+y*(root(200)+1)
+            upper_arg=ceildiv(num,root(t-200)+(num<0))
+            total+=(y-x)*DHI[x]*cdf_hi(upper_arg)
+        value-=F((2*UNIT-t)*total,UNIT*N*P**2)
+    return value
+
+def weight_cap(bl):
+    # Arbitrary distributions over effects, any nonnegative price.
+    # For 1/2 <= u <= 1 write x = 1/u, x in [1,2].
+    prob=F(60385,100000); t=F(64364,100000); z=46506
+    assert N==10000 and prob*10**6*cdf_hi(-z)<=P
+    # Upper left sums for the primitive of Phi(z/N - b sqrt(v)).
+    def up(num,den):
+        return cdf_hi(z-isqrt(bl*bl*N*N*num//(SCALE*SCALE*den)))
+    sums=[0]
+    for i in range(2*N):
+        sums.append(sums[-1]+up(i,N))
+    top=1+prob*t # u >= 1, use B <= 1+t
+    for j in range(N,2*N):
+        index=ceildiv(t.numerator*(j+1),t.denominator)
+        f=up(t.numerator*j,t.denominator*N)
+        val=(1-prob)*F(j+1,N)+prob*F(sums[index]+(j+1)*f,N*P)
+        top=max(top,val)
+    return top
+
+
+# Fixed schedule: mixing probability, times, boundaries (all thousandths).
+plans = {
+    3: (803,(149,198,261,345,454,590),(4725,4280,3946,3724,3609,3132)),
+    6: (694,(270,341,412,489,573,667),(5377,5237,5161,5128,5130,4793)),
+    12: (647,(347,413,475,537,606,686),(7385,7319,7293,7289,7305,7065))
+}
+
+def fixed_upper(power):
+    bl,_,_,_,_,_,_,_,_,_,hS,extra=configs[power]
+    p,t,h=plans[power]
+    hs=F(hS,UNIT)
+    assert len(t)==len(h)==6 and all(x<y for x,y in zip(t,t[1:]))
+    err=F(2*3989423,10**7)/(hs*scaled_exp(hs**2/2)[0])
+    err+=F(p,UNIT)*sum(F(cdf_hi(-x*N//UNIT),P) for x in h)
+    assert err*10**power<1
+    J=5000
+    top=0
+    for k in range(J*bl//(5*SCALE),sqrt_up(2*(J*(bl+1))**2,SCALE*SCALE)):
+        cost=t[0]*P*(SCALE//UNIT)
+        for j in range(6):
+            arg=h[j]*N//UNIT-k*N*root(t[j])//(J*SCALE)
+            weight=(t[j+1]-t[j])*(SCALE//UNIT) if j<5 else SCALE+extra
+            cost+=weight*cdf_hi(arg)
+        raw=F((UNIT-p)*(SCALE+extra)*P+p*cost,UNIT*SCALE*P)
+        top=max(top,raw*max(1,F(((k+1)*SCALE)**2,(J*bl)**2)))
+    return top
+
+# Strong weight /1000, weak drift /1000, report price /10000.
+relax={3:(356,1602,513),6:(329,3440,262),12:(311,5682,130)}
+
+def adaptive_floor(power):
+    """A one-sided Bellman recursion under the null. See Appendix C."""
+    bl=configs[power][0]
+    p,v,price=relax[power]
+    assert (bl+1)*UNIT<=5*SCALE*v and v*SCALE<bl*UNIT
+    R=64; D=400  # time step 1/R, spatial step 1/D
+    S=10**36; n=12*D; radius=D
+    def ex(x):
+        lo,hi=scaled_exp(abs(x),48)
+        return int(S*lo) if x>=0 else int(S/hi)
+    def component(dl,dh,w):
+        # Lower bounds for exp(+/-d x) and exp(-d^2 dt/2).
+        u=ex(dl/D); z=ex(-dh/D)
+        down=ex(-dh**2/(2*R))
+        a=b=S; values=[]
+        for j in range(n+1):
+            values.append((a+b)*w//(2*UNIT))
+            a=a*u//S; b=b*z//S
+        factors=[S]
+        for j in range(2*R):
+            factors.append(factors[-1]*down//S)
+        return values,factors
+    lo=isqrt(2*bl**2); hi=isqrt(2*(bl+1)**2)+1
+    U,fu=component(F(lo,SCALE),F(hi,SCALE),2*p)
+    V,fv=component(F(v,UNIT),F(v,UNIT),UNIT-p)
+    # Jensen for a triangular density and a spatial interpolation discount.
+    assert isqrt(R)**2==R and hi<11*SCALE
+    penalty=F(R,12*D**2)+F(121,8*D**2)
+    weights=[ex(-F(j*j*R,2*D**2)-penalty)*isqrt(R)*3989422//(D*10**7)
+             for j in range(-radius,radius+1)]
+    fee=price*(10**power)*S//20000
+    # Polynomial multiplication. Bound each coefficient to prevent carries.
+    width=((fee*sum(weights)).bit_length()+7)//8
+    def pack(arr):
+        return int.from_bytes(b"".join(i.to_bytes(width,"little") for i in arr),"little")
+    kernel=pack(weights)
+    f=[0]*(n+1)
+    for i in reversed(range(2*R)):
+        padded=f[radius:0:-1]+f
+        raw=(pack(padded)*kernel).to_bytes((len(padded)+2*radius)*width,"little")
+        for j in range(n+1):
+            pos=(2*radius+j)*width
+            future=int.from_bytes(raw[pos:pos+width],"little")//S
+            g=(fu[i]*U[j]+fv[i]*V[j])//S
+            f[j]=min(g,fee,g//R+future)
+    return F(f[0],S)-F(price,10000)-F(UNIT+p,UNIT*R)
+
+
+# Paper entries in millionths, followed by percent limits in basis points.
+targets = {
+    3:  (1343205,1469920,1158851,1322912,151,2117),
+    6:  (1387297,1463997,1146521,1275440,806,2169),
+    12: (1397075,1444554,1118182,1232556,1177,2260),
+}
+
+def check(power,dimension):
+    inv_alpha=10**power
+    bl,q,price,z0,z1,a,c,C,times,cuts,hS,extra=configs[power]
+    bh=bl+1
+    assert scaled_exp(F(bl**2,2*SCALE*SCALE))[1]<inv_alpha<scaled_exp(F(bh**2,2*SCALE*SCALE))[0]
+    print(f"alpha=1e-{power}   s={dimension}   checking bounds ...",flush=True)
+    lb=lower(inv_alpha,bh,q,price,z0,z1)
+    ub,k,J,err=upper(inv_alpha,bl,bh,a,c,C,times,cuts,hS,extra)
+    if power==6:
+        old=single_screen(inv_alpha,bl,bh)
+        cap=weight_cap(bl)
+        assert old*SCALE>=1281926 and cap*SCALE<=1388739 and 1-ub/old>F("0.005")
+        print("  Earlier rule >= 1.281926     Lemma 8 ceiling <= 1.388739")
+    top=fixed_upper(power)
+    bottom=adaptive_floor(power)
+    lf,uf,la,ua,lo,hi=targets[power]
+    assert lb*SCALE>=lf and ub*SCALE<=ua and top*SCALE<=uf and bottom*SCALE>=la
+    assert 10000*(lf-ua)>lo*lf and 10000*(uf-la)<hi*uf
+    assert inv_alpha*err*SCALE<={3:994178,6:991389,12:981654}[power]
+    add=0 if dimension%UNIT==0 else F(2,dimension)
+    def down(v): return (v*SCALE)//1
+    def up(v): return -down(-v)
+    print("  Certified cost intervals in millionths")
+    print("  fixed    ",lf,up(F(uf,SCALE)+add))
+    print("  adaptive ",la,up(F(ua,SCALE)+add))
+    # Zero is always a lower bound because the adaptive class contains the fixed class.
+    gain_lo=max(0,down(1-(ua+SCALE*add)/F(lf)))
+    gain_hi=up(1-F(la)/(uf+SCALE*add))
+    print(f"  Saving in percent [{gain_lo/10000:.4f}, {gain_hi/10000:.4f}]")
+    print(f"  Largest enclosure on drift cell [{k}/{J}, {k+1}/{J}]")
+    print("  PASS",flush=True)
+
+
+def check_deadlines():
+    """Check all numerical inequalities for the finite separation with rational arithmetic.
+    Python >=3.9. No external packages. This is not a verifier of the analytic proofs.
+    """
+    from fractions import Fraction as Q
+    from math import isqrt
+    if not __debug__: raise RuntimeError("Do not disable assertions.")
+    def atan(q):
+        # Alternating expansion of atan(1/q).
+        t = sum(Q((-1)**j,(2*j+1)*q**(2*j+1)) for j in range(30))
+        return t,t+Q(1,61*q**61)
+    a,b = atan(5)
+    c,d = atan(239)
+    pi_low,pi_high = 16*a-4*d,16*b-4*c
+    M=10**30
+    def sqrt_down(x):
+        return Q(isqrt((x.numerator*M*M)//x.denominator),M)
+    low=sqrt_down(1/(2*pi_high))
+    high=sqrt_down(1/(2*pi_low))+Q(1,M)
+    def Phi(x):
+        # Integrate exp(-u^2/2) by its Taylor expansion with signed remainder.
+        if x<0:
+            l,h=Phi(-x)
+            return 1-h,1-l
+        assert x<=4
+        v=Q(0);t=x
+        for j in range(70):
+            v+=t/(2*j+1)
+            t*=-x*x/(2*(j+1))
+        assert t>=0 and v>=0
+        return Q(1,2)+low*v,Q(1,2)+high*(v+t/141)
+    def F(x):return Phi(Q(x))[0]
+    def G(x):return Phi(Q(x))[1]
+    def report(k,l,h):
+        print(k,'outward bounds in units of 1e-9',l*10**9//1,-((-h*10**9)//1))
+    for x in ['-4','-3.7','1.1','1.6','-1.44','-1.7','-1.6','0.01','-3','0.15','-2.85']:
+        report('Phi('+x+')',*Phi(Q(x)))
+    alpha=Q(1,10000)
+    assert 2*G('-4')<alpha<F('-3.7')
+    assert Q('5.6')**2/500 < Q('.26')**2
+    early=F('1.1')+F('1.6')-1
+    late=1-G('-1.44')-G('-1.7')-G('-1.6')
+    assert early>Q('.809') and late>Q('.825')
+    for z,h,r1,r2,u1,u2,bound in [
+        ('5.6','.15','3.71','.70','.01','-3','1.506'),
+        ('7.7','0','3.85','.85','.15','-2.85','1.563')]:
+        z,h,r1,r2,u1,u2,bound=map(Q,(z,h,r1,r2,u1,u2,bound))
+        assert Q('.8')+h < 1
+        assert z*z*(Q('.2')+h)/Q('.8') <= r1*r1
+        assert z*z*(Q('1.2')+h)/100 <= r2*r2
+        assert r1-Q('3.7')==u1 and r2-Q('3.7')==u2
+        assert 1+G(u1)+G(u2)<bound<Q('1.6')
+        print('Verified fixed-schedule power sum below',bound)
+    assert Q('7.7')/Q('5.6')==Q(11,8)
+    print('PASS')
+\end{Verbatim}
+\end{document}
